@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// MVC controller for patient CRUD; all data access goes through IPatientService.
+// new MVC controller for patient CRUD; all data access goes through IPatientService.
 public class PatientsController : Controller
 {
     private readonly IPatientService _patients;
