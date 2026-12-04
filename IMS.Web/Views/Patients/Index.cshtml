@@ -1,0 +1,46 @@
+@model List<IMS.Web.Models.Patient>
+@{ ViewData["Title"] = "Patients"; }
+
+<h1>Patients</h1>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex">
+        <input type="text" name="search" value="@ViewData["Search"]" class="form-control me-2" placeholder="Search by name" />
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary">+ New patient</a>
+</div>
+
+<p>Total patients: <strong>@ViewData["Total"]</strong></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Address</th><th>Date of birth</th><th>Registered</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Id</td>
+            <td>@p.FullName</td>
+            <td>@p.Address</td>
+            <td>@p.DateOfBirth?.ToString("yyyy-MM-dd")</td>
+            <td>@p.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td class="text-end">
+                <a asp-action="Details" asp-route-id="@p.Id">Details</a> |
+                <a asp-action="Edit" asp-route-id="@p.Id">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@p.Id" class="text-danger">Delete</a>
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="6" class="text-muted">No patients found.</td></tr>
+    }
+    </tbody>
+</table>

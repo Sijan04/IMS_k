@@ -1,0 +1,15 @@
+@model IMS.Web.Models.Patient
+@{ ViewData["Title"] = "Create patient"; }
+
+<h1>Create patient</h1>
+
+<form asp-action="Create" method="post" class="col-md-6">
+
+    <partial name="_PatientForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-link">Back to list</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
