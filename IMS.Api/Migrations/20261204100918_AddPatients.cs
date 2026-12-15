@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace IMS.Web.Migrations
+namespace IMS.Api.Migrations
 {
     /// <inheritdoc />
     public partial class AddPatients : Migration

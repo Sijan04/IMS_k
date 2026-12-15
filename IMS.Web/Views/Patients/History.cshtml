@@ -1,0 +1,41 @@
+@model PatientHistoryDto
+@{ ViewData["Title"] = $"History - {Model.Patient.FullName}"; }
+
+<div class="d-flex justify-content-between align-items-center">
+    <h1>Patient history report</h1>
+    <button onclick="window.print()" class="btn btn-outline-secondary d-print-none">Print</button>
+</div>
+<p class="text-muted">Generated @Model.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<partial name="_PatientInfo" model="Model.Patient" />
+
+<h3>Images (@Model.Images.Count)</h3>
+<table class="table table-sm">
+    <thead><tr><th>ID</th><th>Uploaded</th><th>Type</th><th>Disease</th><th>Description</th><th></th></tr></thead>
+    @foreach (var i in Model.Images)
+    {
+        <tr>
+            <td>@i.Id</td><td>@i.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@i.ImageType</td><td>@i.Disease</td><td>@i.Description</td>
+            <td><a asp-controller="Images" asp-action="Details" asp-route-id="@i.Id">View</a></td>
+        </tr>
+    }
+    @if (Model.Images.Count == 0) { <tr><td colspan="6" class="text-muted">No images.</td></tr> }
+</table>
+
+<h3>Workflow (@Model.Tasks.Count tasks)</h3>
+<table class="table table-sm">
+    <thead><tr><th>Created</th><th>Task</th><th>Staff</th><th>Status</th><th>Completed</th><th class="text-end">Cost</th></tr></thead>
+    @foreach (var t in Model.Tasks)
+    {
+        <tr>
+            <td>@t.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@t.Title</td><td>@t.StaffName</td>
+            <td>@t.State</td><td>@t.CompletedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td class="text-end">@t.Cost.ToString("C")</td>
+        </tr>
+    }
+    @if (Model.Tasks.Count == 0) { <tr><td colspan="6" class="text-muted">No tasks.</td></tr> }
+    <tfoot><tr><th colspan="5" class="text-end">Total cost</th><th class="text-end">@Model.TotalCost.ToString("C")</th></tr></tfoot>
+</table>
+
+<a asp-action="Details" asp-route-id="@Model.Patient.Id" class="btn btn-link d-print-none">Back to patient</a>

@@ -1,0 +1,10 @@
+@model StaffDto
+@{ ViewData["Title"] = "Delete staff member"; }
+<h1>Delete staff member</h1>
+<div class="alert alert-warning">Are you sure? Their workflow tasks will be kept but become unassigned.</div>
+<partial name="_StaffInfo" model="Model" />
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

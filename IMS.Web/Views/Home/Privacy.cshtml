@@ -1,6 +1,10 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
-}
+@{ ViewData["Title"] = "Privacy"; }
 <h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<p>Patient data and medical images are held only by the IMS API server. This web site is one of several clients and never connects to the database directly.</p>
+<ul>
+    <li>Every client must send its own API key (<code>X-Api-Key</code>); requests without a valid key are rejected and logged.</li>
+    <li>Image files are stored under random names and are only served through the API, never as public files.</li>
+    <li>Internal fields (such as where a file is stored) are never sent to clients; only the needed DTO fields are.</li>
+    <li>Deleting a patient also deletes their images and workflow records.</li>
+</ul>

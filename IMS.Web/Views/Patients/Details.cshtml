@@ -1,7 +1,10 @@
-@model IMS.Web.Models.Patient
+@model PatientDto
 @{ ViewData["Title"] = "Patient details"; }
 
 <h1>Patient details</h1>
 <partial name="_PatientInfo" model="Model" />
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+<a asp-action="History" asp-route-id="@Model.Id" class="btn btn-outline-primary">History report</a>
+<a asp-controller="Images" asp-action="Upload" asp-route-patientId="@Model.Id" class="btn btn-outline-secondary">Upload image</a>
+<a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.Id" class="btn btn-outline-secondary">Add task</a>
 <a asp-action="Index" class="btn btn-link">Back to list</a>

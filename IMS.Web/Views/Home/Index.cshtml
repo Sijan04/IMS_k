@@ -1,8 +1,48 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+@model SummaryReportDto
+@{ ViewData["Title"] = "Dashboard"; }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>ABC Healthcare - Image Management System</h1>
+<p class="text-muted">All figures below come live from the IMS Web API.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalPatients</div>Patients</div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalStaff</div>Staff</div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalImages</div>Images</div></div></div>
+    <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalTasks <small class="fs-6 text-muted">(@Model.OpenTasks open)</small></div>Workflow tasks</div></div></div>
+    <div class="col-md-3"><div class="card text-center border-primary"><div class="card-body"><div class="fs-2">@Model.TotalCost.ToString("C")</div>Total cost</div></div></div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <h4>Images by type</h4>
+        <table class="table table-sm">
+            @foreach (var kv in Model.ImagesByType.OrderByDescending(k => k.Value))
+            {
+                <tr><td><a asp-controller="Images" asp-action="Index" asp-route-type="@kv.Key">@kv.Key</a></td><td class="text-end">@kv.Value</td></tr>
+            }
+            @if (Model.ImagesByType.Count == 0) { <tr><td class="text-muted">No images yet.</td></tr> }
+        </table>
+        <h4>Images by disease</h4>
+        <table class="table table-sm">
+            @foreach (var kv in Model.ImagesByDisease.OrderByDescending(k => k.Value))
+            {
+                <tr><td><a asp-controller="Images" asp-action="Index" asp-route-disease="@kv.Key">@kv.Key</a></td><td class="text-end">@kv.Value</td></tr>
+            }
+            @if (Model.ImagesByDisease.Count == 0) { <tr><td class="text-muted">No images yet.</td></tr> }
+        </table>
+    </div>
+    <div class="col-md-8">
+        <h4>Cost per patient</h4>
+        <table class="table table-striped table-sm">
+            <thead><tr><th>ID</th><th>Patient</th><th class="text-end">Tasks</th><th class="text-end">Total cost</th><th></th></tr></thead>
+            @foreach (var p in Model.CostPerPatient)
+            {
+                <tr>
+                    <td>@p.PatientId</td><td>@p.PatientName</td>
+                    <td class="text-end">@p.TaskCount</td><td class="text-end">@p.TotalCost.ToString("C")</td>
+                    <td class="text-end"><a asp-controller="Patients" asp-action="History" asp-route-id="@p.PatientId">History</a></td>
+                </tr>
+            }
+        </table>
+    </div>
 </div>

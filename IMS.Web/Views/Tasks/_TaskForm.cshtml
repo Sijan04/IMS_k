@@ -1,0 +1,45 @@
+@model WorkflowTaskDto
+@{
+    var patientsList = ViewData["Patients"] as List<SelectListItem> ?? new();
+    var staffList = ViewData["Staff"] as List<SelectListItem> ?? new();
+    var imagesList = ViewData["Images"] as List<SelectListItem> ?? new();
+}
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="PatientId" class="form-label">Patient</label>
+    <select asp-for="PatientId" asp-items="patientsList" class="form-select">
+        <option value="">-- choose patient --</option>
+    </select>
+</div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Task</label>
+    <input asp-for="Title" class="form-control" placeholder="e.g. MRI scan, Radiologist review, Consultation" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StaffId" class="form-label">Assigned to</label>
+    <select asp-for="StaffId" asp-items="staffList" class="form-select">
+        <option value="">-- unassigned --</option>
+    </select>
+</div>
+<div class="mb-3">
+    <label asp-for="ImageId" class="form-label">Related image (optional)</label>
+    <select asp-for="ImageId" asp-items="imagesList" class="form-select">
+        <option value="">-- none --</option>
+    </select>
+</div>
+<div class="row">
+    <div class="col mb-3">
+        <label asp-for="Cost" class="form-label"></label>
+        <input asp-for="Cost" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="Cost" class="text-danger"></span>
+    </div>
+    <div class="col mb-3">
+        <label asp-for="State" class="form-label">Status</label>
+        <select asp-for="State" asp-items="Html.GetEnumSelectList<TaskState>()" class="form-select"></select>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+</div>

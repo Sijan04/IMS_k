@@ -1,0 +1,48 @@
+@model List<WorkflowTaskDto>
+@{
+    ViewData["Title"] = "Workflow tasks";
+    var selectedState = ViewData["State"] as TaskState?;
+}
+<h1>Workflow tasks</h1>
+<partial name="_Message" />
+
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="number" name="patientId" value="@ViewData["PatientId"]" class="form-control" placeholder="Patient ID" style="width:9rem" />
+        <input type="number" name="staffId" value="@ViewData["StaffId"]" class="form-control" placeholder="Staff ID" style="width:9rem" />
+        <select name="state" class="form-select" style="width:10rem">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<TaskState>())
+            {
+                <option value="@s" selected="@(s == selectedState)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+    </form>
+    <a asp-action="Create" asp-route-patientId="@ViewData["PatientId"]" class="btn btn-primary">+ New task</a>
+</div>
+
+<table class="table table-striped table-sm">
+    <thead><tr><th>ID</th><th>Created</th><th>Patient</th><th>Task</th><th>Assigned to</th><th>Status</th><th>Completed</th><th class="text-end">Cost</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var t in Model)
+    {
+        <tr>
+            <td>@t.Id</td>
+            <td>@t.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@t.PatientName (@t.PatientId)</td>
+            <td>@t.Title</td>
+            <td>@t.StaffName</td>
+            <td>@t.State</td>
+            <td>@t.CompletedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td class="text-end">@t.Cost.ToString("C")</td>
+            <td class="text-end">
+                <a asp-action="Edit" asp-route-id="@t.Id">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@t.Id" class="text-danger">Delete</a>
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="9" class="text-muted">No tasks found.</td></tr> }
+    </tbody>
+    <tfoot><tr><th colspan="7" class="text-end">Total cost (@Model.Count tasks)</th><th class="text-end">@Model.Sum(t => t.Cost).ToString("C")</th><th></th></tr></tfoot>
+</table>

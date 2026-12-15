@@ -1,0 +1,35 @@
+@model ImageUploadDto
+@{
+    ViewData["Title"] = "Upload image";
+    var patientsList = ViewData["Patients"] as List<SelectListItem> ?? new();
+}
+<h1>Upload medical image</h1>
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="PatientId" class="form-label">Patient</label>
+        <select asp-for="PatientId" asp-items="patientsList" class="form-select">
+            <option value="">-- choose patient --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageType" class="form-label"></label>
+        <select asp-for="ImageType" asp-items="Html.GetEnumSelectList<ImageType>()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Disease" class="form-label"></label>
+        <input asp-for="Disease" class="form-control" placeholder="e.g. Brain tumour, Fracture, Pneumonia" />
+        <span asp-validation-for="Disease" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="file">Image file (jpg, png, gif, bmp, tif, dcm; max 20 MB)</label>
+        <input type="file" name="file" id="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,.dcm" />
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

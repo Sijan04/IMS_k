@@ -1,75 +1,64 @@
-using IMS.Web.Models;
+using IMS.Shared.Dtos;
 using IMS.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// new MVC controller for patient CRUD; all data access goes through IPatientService.
+// Patient pages; all data comes from IMS.Api through ImsApiClient.
 public class PatientsController : Controller
 {
-    private readonly IPatientService _patients;
-
-    public PatientsController(IPatientService patients) => _patients = patients;
+    private readonly ImsApiClient _api;
+    public PatientsController(ImsApiClient api) => _api = api;
 
     // GET: /Patients?search=...
     public async Task<IActionResult> Index(string? search)
     {
+        var patients = await _api.GetPatientsAsync(search);
         ViewData["Search"] = search;
-        ViewData["Total"] = await _patients.CountAsync();
-        return View(await _patients.GetAllAsync(search));
+        ViewData["Total"] = string.IsNullOrWhiteSpace(search) ? patients.Count : (await _api.GetPatientsAsync()).Count;
+        return View(patients);
     }
 
     // GET: /Patients/Details/5
-    public async Task<IActionResult> Details(int id)
-    {
-        var patient = await _patients.GetByIdAsync(id);
-        return patient is null ? NotFound() : View(patient);
-    }
+    public async Task<IActionResult> Details(int id) =>
+        await _api.GetPatientAsync(id) is { } p ? View(p) : NotFound();
 
-    // GET: /Patients/Create
-    public IActionResult Create() => View(new Patient());
+    // GET: /Patients/History/5  -> patient history report (images + tasks + total cost)
+    public async Task<IActionResult> History(int id) =>
+        await _api.GetPatientHistoryAsync(id) is { } h ? View(h) : NotFound();
 
-    // POST: /Patients/Create
+    public IActionResult Create() => View(new PatientDto());
+
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Patient patient)
+    public async Task<IActionResult> Create(PatientDto patient)
     {
         if (!ModelState.IsValid) return View(patient);
-        await _patients.CreateAsync(patient);
-        TempData["Message"] = $"Patient '{patient.FullName}' created (ID {patient.Id}).";
+        var created = await _api.CreatePatientAsync(patient);
+        TempData["Message"] = $"Patient '{created.FullName}' created (ID {created.Id}).";
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Patients/Edit/5
-    public async Task<IActionResult> Edit(int id)
-    {
-        var patient = await _patients.GetByIdAsync(id);
-        return patient is null ? NotFound() : View(patient);
-    }
+    public async Task<IActionResult> Edit(int id) =>
+        await _api.GetPatientAsync(id) is { } p ? View(p) : NotFound();
 
-    // POST: /Patients/Edit/5
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Patient patient)
+    public async Task<IActionResult> Edit(int id, PatientDto patient)
     {
         if (id != patient.Id) return BadRequest();
         if (!ModelState.IsValid) return View(patient);
-        if (!await _patients.UpdateAsync(patient)) return NotFound();
+        if (!await _api.UpdatePatientAsync(id, patient)) return NotFound();
         TempData["Message"] = $"Patient '{patient.FullName}' updated.";
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Patients/Delete/5
-    public async Task<IActionResult> Delete(int id)
-    {
-        var patient = await _patients.GetByIdAsync(id);
-        return patient is null ? NotFound() : View(patient);
-    }
+    public async Task<IActionResult> Delete(int id) =>
+        await _api.GetPatientAsync(id) is { } p ? View(p) : NotFound();
 
-    // POST: /Patients/Delete/5
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        await _patients.DeleteAsync(id);
-        TempData["Message"] = "Patient deleted.";
+        await _api.DeletePatientAsync(id);
+        TempData["Message"] = "Patient deleted (with their images and tasks).";
         return RedirectToAction(nameof(Index));
     }
 }

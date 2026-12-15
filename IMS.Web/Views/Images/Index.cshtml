@@ -1,0 +1,40 @@
+@model List<ImageDto>
+@{
+    ViewData["Title"] = "Medical images";
+    var selectedType = ViewData["Type"] as ImageType?;
+}
+<h1>Medical images</h1>
+<partial name="_Message" />
+
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="number" name="patientId" value="@ViewData["PatientId"]" class="form-control" placeholder="Patient ID" style="width:9rem" />
+        <select name="type" class="form-select" style="width:10rem">
+            <option value="">All types</option>
+            @foreach (var t in Enum.GetValues<ImageType>())
+            {
+                <option value="@t" selected="@(t == selectedType)">@t</option>
+            }
+        </select>
+        <input type="text" name="disease" value="@ViewData["Disease"]" class="form-control" placeholder="Disease" />
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+    </form>
+    <a asp-action="Upload" asp-route-patientId="@ViewData["PatientId"]" class="btn btn-primary">+ Upload image</a>
+</div>
+
+<div class="row g-3">
+@foreach (var i in Model)
+{
+    <div class="col-md-3">
+        <div class="card h-100">
+            <a asp-action="Details" asp-route-id="@i.Id"><img src="@Url.Action("File", new { id = i.Id })" class="card-img-top" style="height:160px;object-fit:cover" alt="@i.FileName" /></a>
+            <div class="card-body small">
+                <span class="badge bg-primary">@i.ImageType</span> <span class="badge bg-secondary">@i.Disease</span>
+                <div class="mt-1">#@i.Id &middot; @i.PatientName (ID @i.PatientId)</div>
+                <div class="text-muted">@i.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+            </div>
+        </div>
+    </div>
+}
+@if (Model.Count == 0) { <p class="text-muted">No images found.</p> }
+</div>

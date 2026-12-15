@@ -1,0 +1,10 @@
+@model ImageDto
+@{ ViewData["Title"] = $"Image {Model.Id}"; }
+<h1>Image @Model.Id</h1>
+<div class="row">
+    <div class="col-md-7"><img src="@Url.Action("File", new { id = Model.Id })" class="img-fluid border" alt="@Model.FileName" /></div>
+    <div class="col-md-5"><partial name="_ImageInfo" model="Model" /></div>
+</div>
+<a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task for this patient</a>
+<a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+<a asp-action="Index" class="btn btn-link">Back to images</a>
