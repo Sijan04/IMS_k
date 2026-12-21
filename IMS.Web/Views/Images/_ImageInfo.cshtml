@@ -4,6 +4,7 @@
     <dt class="col-sm-3">Patient</dt><dd class="col-sm-9"><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName (ID @Model.PatientId)</a></dd>
     <dt class="col-sm-3">Type</dt><dd class="col-sm-9">@Model.ImageType</dd>
     <dt class="col-sm-3">Disease</dt><dd class="col-sm-9">@Model.Disease</dd>
+    <dt class="col-sm-3">Workflow status</dt><dd class="col-sm-9"><partial name="_ImageStatus" model="Model.Status" /></dd>
     <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@Model.Description</dd>
     <dt class="col-sm-3">File</dt><dd class="col-sm-9">@Model.FileName (@(Model.SizeBytes / 1024) KB)</dd>
     <dt class="col-sm-3">Uploaded at</dt><dd class="col-sm-9">@Model.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</dd>

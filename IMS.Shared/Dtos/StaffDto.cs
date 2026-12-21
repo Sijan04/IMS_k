@@ -26,4 +26,14 @@ public class StaffDto
 
     [Display(Name = "Joined on")]
     public DateTime CreatedAt { get; set; }
+
+    // Optional login for this staff member. Only used when creating; the password is never sent back.
+    [StringLength(50)]
+    [Display(Name = "Login username (optional)")]
+    public string? Username { get; set; }
+
+    [StringLength(100, MinimumLength = 6)]
+    [DataType(DataType.Password)]
+    [Display(Name = "Login password")]
+    public string? Password { get; set; }
 }

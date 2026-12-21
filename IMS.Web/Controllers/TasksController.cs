@@ -1,12 +1,14 @@
 using IMS.Shared;
 using IMS.Shared.Dtos;
 using IMS.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IMS.Web.Controllers;
 
 // Workflow tasks: time-stamped steps with a cost, assigned to staff.
+[Authorize(Roles = AppRoles.AllStaff)]
 public class TasksController : Controller
 {
     private readonly ImsApiClient _api;
@@ -75,10 +77,12 @@ public class TasksController : Controller
         return View(task);
     }
 
+    [Authorize(Roles = "Administrator,Doctor")]
     public async Task<IActionResult> Delete(int id) =>
         await _api.GetTaskAsync(id) is { } t ? View(t) : NotFound();
 
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrator,Doctor")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         await _api.DeleteTaskAsync(id);

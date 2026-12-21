@@ -5,6 +5,14 @@
     <div class="col-md-7"><img src="@Url.Action("File", new { id = Model.Id })" class="img-fluid border" alt="@Model.FileName" /></div>
     <div class="col-md-5"><partial name="_ImageInfo" model="Model" /></div>
 </div>
-<a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task for this patient</a>
-<a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+@if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+{
+    <a asp-controller="Diagnostics" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-imageId="@Model.Id" class="btn btn-primary">Write diagnostic report</a>
+}
+<a asp-controller="Diagnostics" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Patient's reports</a>
+<a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task</a>
+@if (User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Radiologist))
+{
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+}
 <a asp-action="Index" class="btn btn-link">Back to images</a>

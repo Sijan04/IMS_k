@@ -17,9 +17,15 @@ public class ImageDto
     [Display(Name = "Type")]
     public ImageType ImageType { get; set; }
 
+    [Display(Name = "Disease ID")]
+    public int DiseaseId { get; set; }
+
     public string Disease { get; set; } = string.Empty;
 
     public string? Description { get; set; }
+
+    // Workflow position: Uploaded -> Reported (draft report) -> Diagnosed (confirmed report).
+    public ImageStatus Status { get; set; } = ImageStatus.Uploaded;
 
     [Display(Name = "File name")]
     public string FileName { get; set; } = string.Empty;
@@ -42,8 +48,8 @@ public class ImageUploadDto
     [Required, Display(Name = "Type")]
     public ImageType ImageType { get; set; } = ImageType.XRay;
 
-    [Required, StringLength(100)]
-    public string Disease { get; set; } = string.Empty;
+    [Required, Range(1, int.MaxValue, ErrorMessage = "Choose a disease."), Display(Name = "Disease")]
+    public int DiseaseId { get; set; }
 
     [StringLength(500)]
     public string? Description { get; set; }

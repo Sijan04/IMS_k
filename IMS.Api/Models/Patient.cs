@@ -28,4 +28,5 @@ public class Patient
 
     public List<MedicalImage> Images { get; set; } = new();
     public List<WorkflowTask> Tasks { get; set; } = new();
+    public List<DiagnosticReport> Reports { get; set; } = new();
 }

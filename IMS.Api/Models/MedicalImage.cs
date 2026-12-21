@@ -14,8 +14,8 @@ public class MedicalImage
 
     public ImageType ImageType { get; set; }
 
-    [Required, StringLength(100)]
-    public string Disease { get; set; } = string.Empty;
+    public int DiseaseId { get; set; }
+    public Disease? Disease { get; set; }
 
     [StringLength(500)]
     public string? Description { get; set; }

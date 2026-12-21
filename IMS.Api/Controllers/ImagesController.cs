@@ -1,13 +1,14 @@
 using IMS.Api.Services;
 using IMS.Shared;
 using IMS.Shared.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Api.Controllers;
 
-[ApiController]
 [Route("api/images")]
-public class ImagesController : ControllerBase
+[Authorize(Roles = AppRoles.AllStaff)]
+public class ImagesController : ImsControllerBase
 {
     private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".dcm", ".tif", ".tiff" };
     private const long MaxBytes = 20 * 1024 * 1024; // 20 MB
@@ -15,10 +16,10 @@ public class ImagesController : ControllerBase
     private readonly IImageService _images;
     public ImagesController(IImageService images) => _images = images;
 
-    // GET api/images?patientId=1&type=MRI&disease=tumour
+    // GET api/images?patientId=1&type=MRI&diseaseId=2   (or &disease=cancer to match by name)
     [HttpGet]
-    public Task<List<ImageDto>> Search(int? patientId, ImageType? type, string? disease) =>
-        _images.SearchAsync(patientId, type, disease);
+    public Task<List<ImageDto>> Search(int? patientId, ImageType? type, int? diseaseId, string? disease) =>
+        _images.SearchAsync(patientId, type, diseaseId, disease);
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ImageDto>> Get(int id) =>
@@ -32,8 +33,9 @@ public class ImagesController : ControllerBase
         return file is null ? NotFound() : File(file.Value.Content, file.Value.ContentType, file.Value.FileName);
     }
 
-    // POST api/images  (multipart/form-data: file + PatientId, ImageType, Disease, Description)
+    // POST api/images  (multipart/form-data: file + PatientId, ImageType, DiseaseId, Description)
     [HttpPost]
+    [Authorize(Roles = "Administrator,Technician,Radiologist,Doctor")]
     [RequestSizeLimit(MaxBytes)]
     public async Task<ActionResult<ImageDto>> Upload([FromForm] ImageUploadDto meta, IFormFile file)
     {
@@ -43,13 +45,14 @@ public class ImagesController : ControllerBase
         if (!AllowedExtensions.Contains(ext)) return BadRequest($"File type {ext} is not allowed.");
 
         await using var stream = file.OpenReadStream();
-        var created = await _images.UploadAsync(meta, stream, file.FileName,
+        var (created, error) = await _images.UploadAsync(meta, stream, file.FileName,
             string.IsNullOrEmpty(file.ContentType) ? "application/octet-stream" : file.ContentType, file.Length);
-        if (created is null) return BadRequest($"Patient {meta.PatientId} does not exist.");
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        if (error is not null) return BadRequest(error);
+        return CreatedAtAction(nameof(Get), new { id = created!.Id }, created);
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrator,Radiologist")]
     public async Task<IActionResult> Delete(int id) =>
         await _images.DeleteAsync(id) ? NoContent() : NotFound();
 }

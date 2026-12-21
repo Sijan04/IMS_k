@@ -1,13 +1,14 @@
 using IMS.Api.Services;
 using IMS.Shared;
 using IMS.Shared.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Api.Controllers;
 
-[ApiController]
 [Route("api/tasks")]
-public class TasksController : ControllerBase
+[Authorize(Roles = AppRoles.AllStaff)]
+public class TasksController : ImsControllerBase
 {
     private readonly IWorkflowTaskService _tasks;
     public TasksController(IWorkflowTaskService tasks) => _tasks = tasks;
@@ -38,6 +39,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrator,Doctor")]
     public async Task<IActionResult> Delete(int id) =>
         await _tasks.DeleteAsync(id) ? NoContent() : NotFound();
 }

@@ -1,0 +1,19 @@
+@model List<AuditEntryDto>
+@{ ViewData["Title"] = "Audit log"; }
+<h1>Audit log</h1>
+<p class="text-muted">Every call to the API is recorded: who, with which client, what and the result. Shows the latest 200.</p>
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input name="username" value="@ViewData["Username"]" class="form-control" placeholder="Username" style="width:12rem" />
+    <input name="path" value="@ViewData["Path"]" class="form-control" placeholder="URL contains, e.g. /api/patients/3" style="width:22rem" />
+    <button type="submit" class="btn btn-outline-secondary">Filter</button>
+</form>
+<table class="table table-sm table-striped small">
+    <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Client</th><th>Method</th><th>URL</th><th>Result</th></tr></thead>
+    @foreach (var a in Model)
+    {
+        <tr class="@(a.StatusCode >= 400 ? "table-danger" : "")">
+            <td>@a.Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td><td>@a.Username</td><td>@a.Role</td><td>@a.Client</td>
+            <td>@a.Method</td><td>@a.Path</td><td>@a.StatusCode</td>
+        </tr>
+    }
+</table>

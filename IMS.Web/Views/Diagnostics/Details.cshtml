@@ -1,0 +1,50 @@
+@model DiagnosticReportDto
+@{ ViewData["Title"] = $"Report {Model.Id}"; }
+<h1>Diagnostic report @Model.Id <partial name="_ReportStatus" model="Model.Status" /></h1>
+<partial name="_Message" />
+
+<div class="row">
+    <div class="col-md-7">
+        <dl class="row">
+            <dt class="col-sm-4">Patient</dt><dd class="col-sm-8"><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName (ID @Model.PatientId)</a></dd>
+            <dt class="col-sm-4">Image</dt><dd class="col-sm-8">@if (Model.ImageId is int imgId) { <a asp-controller="Images" asp-action="Details" asp-route-id="@imgId">@Model.ImageLabel</a> } else { <span>none</span> }</dd>
+            <dt class="col-sm-4">Findings</dt><dd class="col-sm-8" style="white-space:pre-wrap">@Model.Findings</dd>
+            <dt class="col-sm-4">Conclusion</dt><dd class="col-sm-8"><strong>@Model.Conclusion</strong></dd>
+            <dt class="col-sm-4">Written by</dt><dd class="col-sm-8">@Model.AuthorName, @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+            <dt class="col-sm-4">Last change</dt><dd class="col-sm-8">@Model.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+            <dt class="col-sm-4">Confirmed by</dt><dd class="col-sm-8">@(Model.ConfirmedByName is null ? "not yet" : $"{Model.ConfirmedByName}, {Model.ConfirmedAt?.ToLocalTime():yyyy-MM-dd HH:mm}")</dd>
+        </dl>
+    </div>
+    @if (Model.ImageId is int imageId)
+    {
+        <div class="col-md-5"><img src="@Url.Action("File", "Images", new { id = imageId })" class="img-fluid border" alt="image" /></div>
+    }
+</div>
+
+@if (Model.Status == ReportStatus.Draft)
+{
+    <div class="d-flex gap-2 mb-3">
+        @if (User.IsInRole(AppRoles.Doctor))
+        {
+            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-success">Confirm diagnosis</button>
+            </form>
+        }
+        @if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Edit draft</a>
+        }
+        @if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist) || User.IsInRole(AppRoles.Administrator))
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this draft?')">
+                <button type="submit" class="btn btn-outline-danger">Delete draft</button>
+            </form>
+        }
+    </div>
+    <p class="text-muted small">Only the author may edit. Confirmation must be done by a different doctor (four-eyes check). The API enforces these rules.</p>
+}
+else
+{
+    <div class="alert alert-success">This report is confirmed and locked. Its conclusion is now the patient's diagnosis.</div>
+}
+<a asp-action="Index" class="btn btn-link">Back to reports</a>

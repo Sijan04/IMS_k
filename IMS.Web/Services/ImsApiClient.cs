@@ -26,6 +26,16 @@ public class ImsApiClient
     private readonly HttpClient _http;
     public ImsApiClient(HttpClient http) => _http = http;
 
+    // ---------- Login ----------
+    // Returns null when the username or password is wrong.
+    public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto request)
+    {
+        using var response = await _http.PostAsJsonAsync("api/auth/login", request, Json);
+        if (response.StatusCode == HttpStatusCode.Unauthorized) return null;
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<LoginResponseDto>(Json);
+    }
+
     // ---------- Patients ----------
     public Task<List<PatientDto>> GetPatientsAsync(string? search = null) =>
         GetListAsync<PatientDto>("api/patients" + Query(("search", search)));
@@ -43,8 +53,8 @@ public class ImsApiClient
     public Task<bool> DeleteStaffAsync(int id) => DeleteAsync($"api/staff/{id}");
 
     // ---------- Images ----------
-    public Task<List<ImageDto>> GetImagesAsync(int? patientId = null, ImageType? type = null, string? disease = null) =>
-        GetListAsync<ImageDto>("api/images" + Query(("patientId", patientId?.ToString()), ("type", type?.ToString()), ("disease", disease)));
+    public Task<List<ImageDto>> GetImagesAsync(int? patientId = null, ImageType? type = null, int? diseaseId = null) =>
+        GetListAsync<ImageDto>("api/images" + Query(("patientId", patientId?.ToString()), ("type", type?.ToString()), ("diseaseId", diseaseId?.ToString())));
     public Task<ImageDto?> GetImageAsync(int id) => GetOrNullAsync<ImageDto>($"api/images/{id}");
     public Task<bool> DeleteImageAsync(int id) => DeleteAsync($"api/images/{id}");
 
@@ -53,7 +63,7 @@ public class ImsApiClient
         using var form = new MultipartFormDataContent();
         form.Add(new StringContent(meta.PatientId.ToString()), nameof(meta.PatientId));
         form.Add(new StringContent(meta.ImageType.ToString()), nameof(meta.ImageType));
-        form.Add(new StringContent(meta.Disease), nameof(meta.Disease));
+        form.Add(new StringContent(meta.DiseaseId.ToString()), nameof(meta.DiseaseId));
         if (!string.IsNullOrEmpty(meta.Description))
             form.Add(new StringContent(meta.Description), nameof(meta.Description));
         var fileContent = new StreamContent(file);
@@ -66,9 +76,10 @@ public class ImsApiClient
     }
 
     // Returns the raw image bytes (the browser never talks to the API directly, so the key stays secret).
-    public async Task<(byte[] Bytes, string ContentType)?> GetImageFileAsync(int id)
+    // Patients use their own endpoint, which only returns their own images.
+    public async Task<(byte[] Bytes, string ContentType)?> GetImageFileAsync(int id, bool asPatient = false)
     {
-        using var response = await _http.GetAsync($"api/images/{id}/file");
+        using var response = await _http.GetAsync(asPatient ? $"api/me/images/{id}/file" : $"api/images/{id}/file");
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         await EnsureSuccessAsync(response);
         return (await response.Content.ReadAsByteArrayAsync(),
@@ -82,6 +93,25 @@ public class ImsApiClient
     public Task<WorkflowTaskDto> CreateTaskAsync(WorkflowTaskDto dto) => PostAsync<WorkflowTaskDto>("api/tasks", dto);
     public Task<bool> UpdateTaskAsync(int id, WorkflowTaskDto dto) => PutAsync($"api/tasks/{id}", dto);
     public Task<bool> DeleteTaskAsync(int id) => DeleteAsync($"api/tasks/{id}");
+
+    // ---------- Diseases ----------
+    public Task<List<DiseaseDto>> GetDiseasesAsync() => GetListAsync<DiseaseDto>("api/diseases");
+    public Task<DiseaseDto> CreateDiseaseAsync(DiseaseDto dto) => PostAsync<DiseaseDto>("api/diseases", dto);
+    public Task<bool> DeleteDiseaseAsync(int id) => DeleteAsync($"api/diseases/{id}");
+
+    // ---------- Diagnostic reports ----------
+    public Task<List<DiagnosticReportDto>> GetDiagnosticsAsync(int? patientId = null, ReportStatus? status = null) =>
+        GetListAsync<DiagnosticReportDto>("api/diagnostics" + Query(("patientId", patientId?.ToString()), ("status", status?.ToString())));
+    public Task<DiagnosticReportDto?> GetDiagnosticAsync(int id) => GetOrNullAsync<DiagnosticReportDto>($"api/diagnostics/{id}");
+    public Task<DiagnosticReportDto> CreateDiagnosticAsync(DiagnosticReportEditDto dto) => PostAsync<DiagnosticReportDto>("api/diagnostics", dto);
+    public Task<bool> UpdateDiagnosticAsync(int id, DiagnosticReportEditDto dto) => PutAsync($"api/diagnostics/{id}", dto);
+    public Task<DiagnosticReportDto> ConfirmDiagnosticAsync(int id) => PostAsync<DiagnosticReportDto>($"api/diagnostics/{id}/confirm", new { });
+    public Task<bool> DeleteDiagnosticAsync(int id) => DeleteAsync($"api/diagnostics/{id}");
+
+    // ---------- Audit + patient self-service ----------
+    public Task<List<AuditEntryDto>> GetAuditAsync(string? username = null, string? path = null) =>
+        GetListAsync<AuditEntryDto>("api/audit" + Query(("username", username), ("path", path)));
+    public Task<PatientHistoryDto?> GetMyHistoryAsync() => GetOrNullAsync<PatientHistoryDto>("api/me/history");
 
     // ---------- Reports ----------
     public async Task<SummaryReportDto> GetSummaryAsync() =>
@@ -130,7 +160,7 @@ public class ImsApiClient
         var body = await response.Content.ReadAsStringAsync();
         var message = string.IsNullOrWhiteSpace(body) ? response.ReasonPhrase ?? "Request failed" : body.Trim('"');
         if (response.StatusCode == HttpStatusCode.Unauthorized)
-            message = "The API rejected this client's key (check ImsApi:ApiKey).";
+            message = "Your login has expired or this client's API key is wrong. Please log in again.";
         throw new ApiException(response.StatusCode, message);
     }
 

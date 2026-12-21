@@ -1,12 +1,14 @@
 using IMS.Api.Services;
 using IMS.Shared.Dtos;
+using IMS.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Api.Controllers;
 
-[ApiController]
 [Route("api/patients")]
-public class PatientsController : ControllerBase
+[Authorize(Roles = AppRoles.AllStaff)]
+public class PatientsController : ImsControllerBase
 {
     private readonly IPatientService _patients;
     public PatientsController(IPatientService patients) => _patients = patients;
@@ -24,21 +26,25 @@ public class PatientsController : ControllerBase
     public async Task<ActionResult<PatientDto>> Get(int id) =>
         await _patients.GetByIdAsync(id) is { } p ? p : NotFound();
 
-    // POST api/patients
+    // POST api/patients  (optionally with Username/Password to give the patient a login)
     [HttpPost]
+    [Authorize(Roles = "Administrator,Doctor,Nurse")]
     public async Task<ActionResult<PatientDto>> Create(PatientDto dto)
     {
-        var created = await _patients.CreateAsync(dto);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        var (created, error) = await _patients.CreateAsync(dto);
+        if (error is not null) return BadRequest(error);
+        return CreatedAtAction(nameof(Get), new { id = created!.Id }, created);
     }
 
     // PUT api/patients/5
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Administrator,Doctor,Nurse")]
     public async Task<IActionResult> Update(int id, PatientDto dto) =>
         await _patients.UpdateAsync(id, dto) ? NoContent() : NotFound();
 
     // DELETE api/patients/5
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Delete(int id) =>
         await _patients.DeleteAsync(id) ? NoContent() : NotFound();
 }

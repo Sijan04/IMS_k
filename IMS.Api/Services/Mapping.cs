@@ -1,4 +1,5 @@
 using IMS.Api.Models;
+using IMS.Shared;
 using IMS.Shared.Dtos;
 
 namespace IMS.Api.Services;
@@ -22,7 +23,7 @@ public static class Mapping
     public static ImageDto ToDto(this MedicalImage i) => new()
     {
         Id = i.Id, PatientId = i.PatientId, PatientName = i.Patient?.FullName,
-        ImageType = i.ImageType, Disease = i.Disease, Description = i.Description,
+        ImageType = i.ImageType, DiseaseId = i.DiseaseId, Disease = i.Disease?.Name ?? "", Description = i.Description,
         FileName = i.FileName, ContentType = i.ContentType, SizeBytes = i.SizeBytes, UploadedAt = i.UploadedAt
     };
 
@@ -33,4 +34,23 @@ public static class Mapping
         Title = t.Title, Notes = t.Notes, Cost = t.Cost, State = t.State,
         CreatedAt = t.CreatedAt, CompletedAt = t.CompletedAt
     };
+
+    public static DiagnosticReportDto ToDto(this DiagnosticReport r) => new()
+    {
+        Id = r.Id, PatientId = r.PatientId, PatientName = r.Patient?.FullName,
+        ImageId = r.ImageId,
+        ImageLabel = r.Image is null ? null : $"#{r.Image.Id} {r.Image.ImageType} - {r.Image.Disease?.Name}",
+        AuthorStaffId = r.AuthorStaffId, AuthorName = r.Author?.FullName,
+        Findings = r.Findings, Conclusion = r.Conclusion, Status = r.Status,
+        CreatedAt = r.CreatedAt, UpdatedAt = r.UpdatedAt,
+        ConfirmedByStaffId = r.ConfirmedByStaffId, ConfirmedByName = r.ConfirmedBy?.FullName, ConfirmedAt = r.ConfirmedAt
+    };
+
+    // Image workflow status from its reports: none -> Uploaded, draft -> Reported, confirmed -> Diagnosed.
+    public static ImageStatus StatusFrom(IEnumerable<ReportStatus> reportStatuses)
+    {
+        var list = reportStatuses.ToList();
+        if (list.Contains(ReportStatus.Confirmed)) return ImageStatus.Diagnosed;
+        return list.Count > 0 ? ImageStatus.Reported : ImageStatus.Uploaded;
+    }
 }

@@ -19,25 +19,32 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Patients" asp-action="Index">Patients</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Staff" asp-action="Index">Staff</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Images" asp-action="Index">Images</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Tasks" asp-action="Index">Workflow tasks</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if (User.IsInRole(AppRoles.Patient))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="MyRecord" asp-action="Index">My record</a></li>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Patients" asp-action="Index">Patients</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Staff" asp-action="Index">Staff</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Images" asp-action="Index">Images</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Diagnostics" asp-action="Index">Reports</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Tasks" asp-action="Index">Tasks</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Diseases" asp-action="Index">Diseases</a></li>
+                            @if (User.IsInRole(AppRoles.Administrator))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-controller="Audit" asp-action="Index">Audit</a></li>
+                            }
+                        }
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center">
+                            <span class="navbar-text me-2 small">@User.FindFirst("display_name")?.Value <span class="badge bg-info text-dark">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span></span>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button>
+                        </form>
+                    }
                 </div>
             </div>
         </nav>

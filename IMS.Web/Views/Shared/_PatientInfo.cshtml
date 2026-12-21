@@ -8,5 +8,6 @@
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Phone)</dt><dd class="col-sm-9">@Model.Phone</dd>
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Conditions)</dt><dd class="col-sm-9">@Model.Conditions</dd>
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Diagnosis)</dt><dd class="col-sm-9">@Model.Diagnosis</dd>
+    <dt class="col-sm-3">Login</dt><dd class="col-sm-9">@(Model.Username ?? "none")</dd>
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CreatedAt)</dt><dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
 </dl>

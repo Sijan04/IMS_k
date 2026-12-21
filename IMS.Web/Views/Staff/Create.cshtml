@@ -3,6 +3,8 @@
 <h1>New staff member</h1>
 <form asp-action="Create" method="post" class="col-md-6">
     <partial name="_StaffForm" model="Model" />
+    @{ ViewData["Username"] = Model.Username; ViewData["LoginHint"] = "The login gets the same role as the staff member, which decides what they may do."; }
+    <partial name="_LoginFields" />
     <button type="submit" class="btn btn-primary">Save</button>
     <a asp-action="Index" class="btn btn-link">Back to list</a>
 </form>

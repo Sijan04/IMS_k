@@ -1,0 +1,59 @@
+@model PatientHistoryDto
+@* Shared by the staff history page and the patient's own "My record" page. *@
+@{ var imageAction = ViewData["ImageAction"] as string ?? "staff"; }
+
+<partial name="_PatientInfo" model="Model.Patient" />
+
+<h3>Images (@Model.Images.Count)</h3>
+<table class="table table-sm">
+    <thead><tr><th>ID</th><th>Uploaded</th><th>Type</th><th>Disease</th><th>Status</th><th></th></tr></thead>
+    @foreach (var i in Model.Images)
+    {
+        <tr>
+            <td>@i.Id</td><td>@i.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@i.ImageType</td><td>@i.Disease</td><td><partial name="_ImageStatus" model="i.Status" /></td>
+            <td class="d-print-none">
+                @if (imageAction == "patient")
+                {
+                    <a asp-controller="MyRecord" asp-action="Image" asp-route-id="@i.Id" target="_blank">View</a>
+                }
+                else
+                {
+                    <a asp-controller="Images" asp-action="Details" asp-route-id="@i.Id">View</a>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Images.Count == 0) { <tr><td colspan="6" class="text-muted">No images.</td></tr> }
+</table>
+
+<h3>Diagnostic reports (@Model.Reports.Count)</h3>
+<table class="table table-sm">
+    <thead><tr><th>Date</th><th>Conclusion</th><th>Written by</th><th>Status</th><th>Confirmed by</th></tr></thead>
+    @foreach (var r in Model.Reports)
+    {
+        <tr>
+            <td>@r.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@r.Conclusion<div class="small text-muted">@r.Findings</div></td>
+            <td>@r.AuthorName</td>
+            <td><partial name="_ReportStatus" model="r.Status" /></td>
+            <td>@r.ConfirmedByName @r.ConfirmedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+        </tr>
+    }
+    @if (Model.Reports.Count == 0) { <tr><td colspan="5" class="text-muted">No reports.</td></tr> }
+</table>
+
+<h3>Workflow (@Model.Tasks.Count tasks)</h3>
+<table class="table table-sm">
+    <thead><tr><th>Created</th><th>Task</th><th>Staff</th><th>Status</th><th>Completed</th><th class="text-end">Cost</th></tr></thead>
+    @foreach (var t in Model.Tasks)
+    {
+        <tr>
+            <td>@t.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@t.Title</td><td>@t.StaffName</td>
+            <td>@t.State</td><td>@t.CompletedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td class="text-end">@t.Cost.ToString("C")</td>
+        </tr>
+    }
+    @if (Model.Tasks.Count == 0) { <tr><td colspan="6" class="text-muted">No tasks.</td></tr> }
+    <tfoot><tr><th colspan="5" class="text-end">Total cost</th><th class="text-end">@Model.TotalCost.ToString("C")</th></tr></tfoot>
+</table>

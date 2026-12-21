@@ -22,6 +22,175 @@ namespace IMS.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("IMS.Api.Models.AuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Client")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Username")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Time");
+
+                    b.ToTable("AuditLogs");
+                });
+
+            modelBuilder.Entity("IMS.Api.Models.DiagnosticReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AuthorStaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Conclusion")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ConfirmedByStaffId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Findings")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int?>("ImageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorStaffId");
+
+                    b.HasIndex("ConfirmedByStaffId");
+
+                    b.HasIndex("ImageId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("DiagnosticReports");
+                });
+
+            modelBuilder.Entity("IMS.Api.Models.Disease", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Diseases");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Malignant tumour of the lung",
+                            Name = "Lung cancer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Malignant tumour of the brain",
+                            Name = "Brain cancer"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Breast cancer"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Pneumonia"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Tuberculosis"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Stroke"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Fracture"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Other / undiagnosed"
+                        });
+                });
+
             modelBuilder.Entity("IMS.Api.Models.MedicalImage", b =>
                 {
                     b.Property<int>("Id")
@@ -39,10 +208,8 @@ namespace IMS.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("Disease")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("DiseaseId")
+                        .HasColumnType("int");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -70,9 +237,11 @@ namespace IMS.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("DiseaseId");
 
-                    b.HasIndex("ImageType", "Disease");
+                    b.HasIndex("ImageType");
+
+                    b.HasIndex("PatientId");
 
                     b.ToTable("Images");
                 });
@@ -156,6 +325,53 @@ namespace IMS.Api.Migrations
                     b.ToTable("Staff");
                 });
 
+            modelBuilder.Entity("IMS.Api.Models.UserAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("StaffId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Accounts");
+                });
+
             modelBuilder.Entity("IMS.Api.Models.WorkflowTask", b =>
                 {
                     b.Property<int>("Id")
@@ -207,15 +423,73 @@ namespace IMS.Api.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("IMS.Api.Models.DiagnosticReport", b =>
+                {
+                    b.HasOne("IMS.Api.Models.Staff", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorStaffId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("IMS.Api.Models.Staff", "ConfirmedBy")
+                        .WithMany()
+                        .HasForeignKey("ConfirmedByStaffId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("IMS.Api.Models.MedicalImage", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("IMS.Api.Models.Patient", "Patient")
+                        .WithMany("Reports")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("ConfirmedBy");
+
+                    b.Navigation("Image");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("IMS.Api.Models.MedicalImage", b =>
                 {
+                    b.HasOne("IMS.Api.Models.Disease", "Disease")
+                        .WithMany("Images")
+                        .HasForeignKey("DiseaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("IMS.Api.Models.Patient", "Patient")
                         .WithMany("Images")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Disease");
+
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("IMS.Api.Models.UserAccount", b =>
+                {
+                    b.HasOne("IMS.Api.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("IMS.Api.Models.Staff", "Staff")
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Staff");
                 });
 
             modelBuilder.Entity("IMS.Api.Models.WorkflowTask", b =>
@@ -243,9 +517,16 @@ namespace IMS.Api.Migrations
                     b.Navigation("Staff");
                 });
 
+            modelBuilder.Entity("IMS.Api.Models.Disease", b =>
+                {
+                    b.Navigation("Images");
+                });
+
             modelBuilder.Entity("IMS.Api.Models.Patient", b =>
                 {
                     b.Navigation("Images");
+
+                    b.Navigation("Reports");
 
                     b.Navigation("Tasks");
                 });

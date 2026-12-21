@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Upload image";
     var patientsList = ViewData["Patients"] as List<SelectListItem> ?? new();
+    var diseasesList = ViewData["Diseases"] as List<SelectListItem> ?? new();
 }
 <h1>Upload medical image</h1>
 <form asp-action="Upload" method="post" enctype="multipart/form-data" class="col-md-6">
@@ -17,9 +18,12 @@
         <select asp-for="ImageType" asp-items="Html.GetEnumSelectList<ImageType>()" class="form-select"></select>
     </div>
     <div class="mb-3">
-        <label asp-for="Disease" class="form-label"></label>
-        <input asp-for="Disease" class="form-control" placeholder="e.g. Brain tumour, Fracture, Pneumonia" />
-        <span asp-validation-for="Disease" class="text-danger"></span>
+        <label asp-for="DiseaseId" class="form-label"></label>
+        <select asp-for="DiseaseId" asp-items="diseasesList" class="form-select">
+            <option value="">-- choose disease --</option>
+        </select>
+        <span asp-validation-for="DiseaseId" class="text-danger"></span>
+        <div class="form-text">Missing from the list? An administrator can add it under Diseases.</div>
     </div>
     <div class="mb-3">
         <label asp-for="Description" class="form-label"></label>

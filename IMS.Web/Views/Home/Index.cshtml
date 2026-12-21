@@ -11,6 +11,10 @@
     <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalTasks <small class="fs-6 text-muted">(@Model.OpenTasks open)</small></div>Workflow tasks</div></div></div>
     <div class="col-md-3"><div class="card text-center border-primary"><div class="card-body"><div class="fs-2">@Model.TotalCost.ToString("C")</div>Total cost</div></div></div>
 </div>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Draft" class="text-decoration-none"><div class="card text-center border-warning"><div class="card-body"><div class="fs-2">@Model.DraftReports</div>Reports waiting for confirmation</div></div></a></div>
+    <div class="col-md-3"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Confirmed" class="text-decoration-none"><div class="card text-center border-success"><div class="card-body"><div class="fs-2">@Model.ConfirmedReports</div>Confirmed diagnoses</div></div></a></div>
+</div>
 
 <div class="row">
     <div class="col-md-4">
@@ -26,7 +30,7 @@
         <table class="table table-sm">
             @foreach (var kv in Model.ImagesByDisease.OrderByDescending(k => k.Value))
             {
-                <tr><td><a asp-controller="Images" asp-action="Index" asp-route-disease="@kv.Key">@kv.Key</a></td><td class="text-end">@kv.Value</td></tr>
+                <tr><td>@kv.Key</td><td class="text-end">@kv.Value</td></tr>
             }
             @if (Model.ImagesByDisease.Count == 0) { <tr><td class="text-muted">No images yet.</td></tr> }
         </table>

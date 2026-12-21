@@ -9,25 +9,30 @@
         <input type="text" name="search" value="@ViewData["Search"]" class="form-control me-2" placeholder="Search by name or ID" />
         <button type="submit" class="btn btn-outline-secondary">Search</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary">+ New staff member</a>
+    @if (User.IsInRole(AppRoles.Administrator))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ New staff member</a>
+    }
 </div>
 
 <p>Total staff shown: <strong>@Model.Count</strong></p>
 
 <table class="table table-striped">
-    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Email</th><th></th></tr></thead>
+    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Email</th><th>Login</th><th></th></tr></thead>
     <tbody>
     @foreach (var s in Model)
     {
         <tr>
-            <td>@s.Id</td><td>@s.FullName</td><td>@s.Role</td><td>@s.Department</td><td>@s.Email</td>
+            <td>@s.Id</td><td>@s.FullName</td><td>@s.Role</td><td>@s.Department</td><td>@s.Email</td><td>@s.Username</td>
             <td class="text-end">
-                <a asp-action="Details" asp-route-id="@s.Id">Details</a> |
-                <a asp-action="Edit" asp-route-id="@s.Id">Edit</a> |
-                <a asp-action="Delete" asp-route-id="@s.Id" class="text-danger">Delete</a>
+                <a asp-action="Details" asp-route-id="@s.Id">Details</a>
+                @if (User.IsInRole(AppRoles.Administrator))
+                {
+                    <text> | <a asp-action="Edit" asp-route-id="@s.Id">Edit</a> | <a asp-action="Delete" asp-route-id="@s.Id" class="text-danger">Delete</a></text>
+                }
             </td>
         </tr>
     }
-    @if (Model.Count == 0) { <tr><td colspan="6" class="text-muted">No staff found.</td></tr> }
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-muted">No staff found.</td></tr> }
     </tbody>
 </table>

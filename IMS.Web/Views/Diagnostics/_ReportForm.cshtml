@@ -1,0 +1,29 @@
+@model DiagnosticReportEditDto
+@{
+    var patientsList = ViewData["Patients"] as List<SelectListItem> ?? new();
+    var imagesList = ViewData["Images"] as List<SelectListItem> ?? new();
+}
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="PatientId" class="form-label">Patient</label>
+    <select asp-for="PatientId" asp-items="patientsList" class="form-select"
+            onchange="location.href='?patientId=' + this.value">
+        <option value="">-- choose patient --</option>
+    </select>
+</div>
+<div class="mb-3">
+    <label asp-for="ImageId" class="form-label">Image this report is about (optional)</label>
+    <select asp-for="ImageId" asp-items="imagesList" class="form-select">
+        <option value="">-- none --</option>
+    </select>
+</div>
+<div class="mb-3">
+    <label asp-for="Findings" class="form-label"></label>
+    <textarea asp-for="Findings" class="form-control" rows="5" placeholder="What the images show"></textarea>
+    <span asp-validation-for="Findings" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Conclusion" class="form-label"></label>
+    <input asp-for="Conclusion" class="form-control" placeholder="e.g. Stage II lung cancer, right upper lobe" />
+    <span asp-validation-for="Conclusion" class="text-danger"></span>
+</div>

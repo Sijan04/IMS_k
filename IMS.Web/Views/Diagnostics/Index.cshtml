@@ -1,0 +1,46 @@
+@model List<DiagnosticReportDto>
+@{
+    ViewData["Title"] = "Diagnostic reports";
+    var selected = ViewData["Status"] as ReportStatus?;
+}
+<h1>Diagnostic reports</h1>
+<partial name="_Message" />
+
+<div class="d-flex justify-content-between mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="number" name="patientId" value="@ViewData["PatientId"]" class="form-control" placeholder="Patient ID" style="width:9rem" />
+        <select name="status" class="form-select" style="width:12rem">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<ReportStatus>())
+            {
+                <option value="@s" selected="@(s == selected)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+    </form>
+    @if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+    {
+        <a asp-action="Create" asp-route-patientId="@ViewData["PatientId"]" class="btn btn-primary">+ New report</a>
+    }
+</div>
+
+<table class="table table-striped table-sm">
+    <thead><tr><th>ID</th><th>Patient</th><th>Image</th><th>Conclusion</th><th>Written by</th><th>Status</th><th>Confirmed by</th><th>Last change</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.Id</td>
+            <td>@r.PatientName (@r.PatientId)</td>
+            <td>@r.ImageLabel</td>
+            <td>@r.Conclusion</td>
+            <td>@r.AuthorName</td>
+            <td><partial name="_ReportStatus" model="r.Status" /></td>
+            <td>@r.ConfirmedByName</td>
+            <td>@r.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+            <td><a asp-action="Details" asp-route-id="@r.Id">Open</a></td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="9" class="text-muted">No reports found.</td></tr> }
+    </tbody>
+</table>

@@ -1,12 +1,14 @@
 using IMS.Api.Services;
 using IMS.Shared.Dtos;
+using IMS.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Api.Controllers;
 
-[ApiController]
 [Route("api/reports")]
-public class ReportsController : ControllerBase
+[Authorize(Roles = AppRoles.AllStaff)]
+public class ReportsController : ImsControllerBase
 {
     private readonly IReportService _reports;
     public ReportsController(IReportService reports) => _reports = reports;

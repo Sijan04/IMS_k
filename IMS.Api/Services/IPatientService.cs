@@ -7,7 +7,7 @@ public interface IPatientService
 {
     Task<List<PatientDto>> GetAllAsync(string? search = null);
     Task<PatientDto?> GetByIdAsync(int id);
-    Task<PatientDto> CreateAsync(PatientDto patient);
+    Task<(PatientDto? Patient, string? Error)> CreateAsync(PatientDto patient);
     Task<bool> UpdateAsync(int id, PatientDto patient);
     Task<bool> DeleteAsync(int id);
     Task<int> CountAsync();

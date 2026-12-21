@@ -1,24 +1,27 @@
 using IMS.Shared;
 using IMS.Shared.Dtos;
 using IMS.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IMS.Web.Controllers;
 
 // Medical images: upload, classify by type and disease, browse and view.
+[Authorize(Roles = AppRoles.AllStaff)]
 public class ImagesController : Controller
 {
     private readonly ImsApiClient _api;
     public ImagesController(ImsApiClient api) => _api = api;
 
-    // GET: /Images?patientId=1&type=MRI&disease=...
-    public async Task<IActionResult> Index(int? patientId, ImageType? type, string? disease)
+    // GET: /Images?patientId=1&type=MRI&diseaseId=2
+    public async Task<IActionResult> Index(int? patientId, ImageType? type, int? diseaseId)
     {
         ViewData["PatientId"] = patientId;
         ViewData["Type"] = type;
-        ViewData["Disease"] = disease;
-        return View(await _api.GetImagesAsync(patientId, type, disease));
+        ViewData["DiseaseId"] = diseaseId;
+        ViewData["Diseases"] = await _api.GetDiseasesAsync();
+        return View(await _api.GetImagesAsync(patientId, type, diseaseId));
     }
 
     public async Task<IActionResult> Details(int id) =>
@@ -28,6 +31,7 @@ public class ImagesController : Controller
     public async Task<IActionResult> File(int id) =>
         await _api.GetImageFileAsync(id) is { } f ? File(f.Bytes, f.ContentType) : NotFound();
 
+    [Authorize(Roles = "Administrator,Technician,Radiologist,Doctor")]
     public async Task<IActionResult> Upload(int? patientId)
     {
         await FillPatientsAsync();
@@ -35,6 +39,7 @@ public class ImagesController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrator,Technician,Radiologist,Doctor")]
     [RequestSizeLimit(20 * 1024 * 1024)]
     public async Task<IActionResult> Upload(ImageUploadDto meta, IFormFile? file)
     {
@@ -49,7 +54,7 @@ public class ImagesController : Controller
         {
             await using var stream = file!.OpenReadStream();
             var created = await _api.UploadImageAsync(meta, stream, file.FileName, file.ContentType);
-            TempData["Message"] = $"Image {created.Id} ({created.ImageType}, {created.Disease}) uploaded for {created.PatientName}.";
+            TempData["Message"] = $"Image {created.Id} ({created.ImageType}, {created.Disease}) uploaded for {created.PatientName}. Status: {created.Status}.";
             return RedirectToAction(nameof(Index), new { patientId = created.PatientId });
         }
         catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.BadRequest)
@@ -60,10 +65,12 @@ public class ImagesController : Controller
         }
     }
 
+    [Authorize(Roles = "Administrator,Radiologist")]
     public async Task<IActionResult> Delete(int id) =>
         await _api.GetImageAsync(id) is { } i ? View(i) : NotFound();
 
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrator,Radiologist")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         await _api.DeleteImageAsync(id);
@@ -71,7 +78,11 @@ public class ImagesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task FillPatientsAsync() =>
+    private async Task FillPatientsAsync()
+    {
         ViewData["Patients"] = (await _api.GetPatientsAsync())
             .Select(p => new SelectListItem($"{p.Id} - {p.FullName}", p.Id.ToString())).ToList();
+        ViewData["Diseases"] = (await _api.GetDiseasesAsync())
+            .Select(d => new SelectListItem(d.Name, d.Id.ToString())).ToList();
+    }
 }

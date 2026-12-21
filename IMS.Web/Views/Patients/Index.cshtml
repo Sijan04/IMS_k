@@ -10,7 +10,10 @@
         <input type="text" name="search" value="@ViewData["Search"]" class="form-control me-2" placeholder="Search by name or ID" />
         <button type="submit" class="btn btn-outline-secondary">Search</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary">+ New patient</a>
+    @if (User.IsInRole("Administrator") || User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ New patient</a>
+    }
 </div>
 
 <p>Total patients: <strong>@ViewData["Total"]</strong></p>
@@ -31,8 +34,14 @@
             <td class="text-end">
                 <a asp-action="Details" asp-route-id="@p.Id">Details</a> |
                 <a asp-action="History" asp-route-id="@p.Id">History</a> |
-                <a asp-action="Edit" asp-route-id="@p.Id">Edit</a> |
-                <a asp-action="Delete" asp-route-id="@p.Id" class="text-danger">Delete</a>
+                @if (User.IsInRole("Administrator") || User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+                {
+                    <a asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                }
+                @if (User.IsInRole("Administrator"))
+                {
+                    <text> | <a asp-action="Delete" asp-route-id="@p.Id" class="text-danger">Delete</a></text>
+                }
             </td>
         </tr>
     }
