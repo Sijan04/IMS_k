@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <!-- IMS.Web is now a client: it has no database access and talks to IMS.Api over HTTP. -->
+  <PropertyGroup Condition=" '$(RunConfiguration)' == 'http' " />
   <ItemGroup>
     <ProjectReference Include="..\IMS.Shared\IMS.Shared.csproj" />
   </ItemGroup>
