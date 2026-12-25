@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IMS.Web.Controllers;
 
-// Workflow tasks: time-stamped steps with a cost, assigned to staff.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class TasksController : Controller
 {

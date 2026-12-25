@@ -45,7 +45,6 @@
                     <a class="@Active("Audit")" asp-controller="Audit" asp-action="Index"><i>⌘</i> Audit log</a>
                 }
             }
-            <a class="@(controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Privacy" ? "active" : "")" asp-controller="Home" asp-action="Privacy"><i>ⓘ</i> Privacy</a>
         </nav>
         <form asp-controller="Account" asp-action="Logout" method="post" class="side-user">
             <div class="avatar">@(name.Length > 0 ? name[..1].ToUpper() : "?")</div>

@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// Medical staff accounts.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class StaffController : Controller
 {

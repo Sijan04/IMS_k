@@ -1,5 +1,4 @@
-// AI-generated changes (DICOM preview, tags, download) written with Claude (Anthropic).
-// Not part of the CI7250 coursework submission.
+
 using IMS.Shared;
 using IMS.Shared.Dtos;
 using IMS.Web.Services;
@@ -9,14 +8,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IMS.Web.Controllers;
 
-// Medical images: upload, classify by type and disease, browse and view.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class ImagesController : Controller
 {
     private readonly ImsApiClient _api;
     public ImagesController(ImsApiClient api) => _api = api;
 
-    // GET: /Images?patientId=1&type=MRI&diseaseId=2
     public async Task<IActionResult> Index(int? patientId, ImageType? type, int? diseaseId)
     {
         ViewData["PatientId"] = patientId;
@@ -34,11 +31,9 @@ public class ImagesController : Controller
         return View(image);
     }
 
-    // Picture shown in <img> tags: the file itself, or the PNG rendered from a DICOM file.
     public async Task<IActionResult> Preview(int id) =>
         await _api.GetImagePreviewAsync(id) is { } p ? File(p.Bytes, p.ContentType) : NotFound();
 
-    // Download the stored file (the de-identified .dcm for DICOM images).
     public async Task<IActionResult> Download(int id)
     {
         var image = await _api.GetImageAsync(id);
@@ -46,7 +41,6 @@ public class ImagesController : Controller
         return file is null ? NotFound() : File(file.Value.Bytes, file.Value.ContentType, image!.FileName);
     }
 
-    // The <img> tag points here; the web server fetches the bytes from the API with its key.
     public async Task<IActionResult> File(int id) =>
         await _api.GetImageFileAsync(id) is { } f ? File(f.Bytes, f.ContentType) : NotFound();
 

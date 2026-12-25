@@ -6,14 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// Patient pages; all data comes from IMS.Api through ImsApiClient.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class PatientsController : Controller
 {
     private readonly ImsApiClient _api;
     public PatientsController(ImsApiClient api) => _api = api;
 
-    // GET: /Patients?search=...
     public async Task<IActionResult> Index(string? search)
     {
         var patients = await _api.GetPatientsAsync(search);
@@ -22,11 +20,9 @@ public class PatientsController : Controller
         return View(patients);
     }
 
-    // GET: /Patients/Details/5
     public async Task<IActionResult> Details(int id) =>
         await _api.GetPatientAsync(id) is { } p ? View(p) : NotFound();
 
-    // GET: /Patients/History/5  -> patient history report (images + tasks + total cost)
     public async Task<IActionResult> History(int id) =>
         await _api.GetPatientHistoryAsync(id) is { } h ? View(h) : NotFound();
 

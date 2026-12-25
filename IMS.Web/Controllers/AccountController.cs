@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// Login / logout. The password is checked by the API; this site only keeps the returned token.
 [AllowAnonymous]
 public class AccountController : Controller
 {

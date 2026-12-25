@@ -12,15 +12,11 @@ public class HomeController : Controller
     private readonly ImsApiClient _api;
     public HomeController(ImsApiClient api) => _api = api;
 
-    // Dashboard: totals of patients, staff, images and cost, fetched from the API.
     public async Task<IActionResult> Index()
     {
         if (User.IsInRole(AppRoles.Patient)) return RedirectToAction("Index", "MyRecord");
         return View(await _api.GetSummaryAsync());
     }
-
-    [AllowAnonymous]
-    public IActionResult Privacy() => View();
 
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
