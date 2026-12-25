@@ -2,19 +2,17 @@
 @model ImageDto
 <dl class="info-list">
     <dt>Image ID</dt><dd>#@Model.Id</dd>
-    <dt>Patient</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName (ID @Model.PatientId)</a></dd>
-    <dt>Type</dt><dd><span class="chip chip-type">@Model.ImageType</span></dd>
+    @if (!Model.IsDicom)
+    {
+        <dt>Patient</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName (ID @Model.PatientId)</a></dd>
+    }
+    @if (!Model.IsDicom)
+    {
+        <dt>Type</dt><dd><span class="chip chip-type">@Model.ImageType</span></dd>
+    }
     <dt>Disease</dt><dd>@Model.Disease</dd>
     <dt>Workflow status</dt><dd><partial name="_ImageStatus" model="Model.Status" /></dd>
     <dt>Description</dt><dd>@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd>
     <dt>File</dt><dd>@Model.FileName <span class="text-muted">(@(Model.SizeBytes / 1024) KB)</span></dd>
     <dt>Uploaded at</dt><dd>@Model.UploadedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</dd>
-    @if (Model.IsDicom)
-    {
-        <dt>DICOM modality</dt><dd><span class="chip chip-dicom">@Model.DicomModality</span></dd>
-        <dt>Body part</dt><dd>@(Model.BodyPart ?? "—")</dd>
-        <dt>Study</dt><dd>@(Model.StudyDescription ?? "—")</dd>
-        <dt>Study date</dt><dd>@(Model.StudyDate?.ToString("dd MMM yyyy") ?? "—")</dd>
-        <dt>Size (pixels)</dt><dd>@Model.PixelWidth × @Model.PixelHeight</dd>
-    }
 </dl>

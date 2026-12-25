@@ -3,6 +3,16 @@
 @{
     ViewData["Title"] = $"Image {Model.Id}";
     var tags = ViewData["DicomTags"] as List<DicomTagDto> ?? new();
+    // Plain-language labels. The name comes from the patient record: it is removed from the stored DICOM file.
+    var sex = tags.FirstOrDefault(t => t.Name == "Patient's Sex")?.Value switch
+    {
+        "M" => "Male", "F" => "Female", "O" => "Other", null or "" => "—", var v => v
+    };
+    var modality = Model.DicomModality switch
+    {
+        "MR" => "MRI (MR)", "CT" => "CT", "US" => "Ultrasound (US)", null => "—",
+        "CR" or "DX" or "DR" => $"X-ray ({Model.DicomModality})", var m => m
+    };
 }
 <div class="page-head">
     <div>
@@ -30,23 +40,24 @@
         }
     </div>
     <div class="col-lg-5">
+        @if (Model.IsDicom)
+        {
+            <div class="panel mb-3">
+                <h2 class="h6 text-uppercase text-muted mb-3">DICOM details</h2>
+                <dl class="info-list">
+                    <dt>Patient ID</dt><dd>@(tags.FirstOrDefault(t => t.Name == "Patient ID")?.Value ?? $"IMS-{Model.PatientId}")</dd>
+                    <dt>Patient name</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName</a></dd>
+                    <dt>Patient's sex</dt><dd>@sex</dd>
+                    <dt>Body part</dt><dd>@(Model.BodyPart ?? "—")</dd>
+                    <dt>Modality</dt><dd><span class="chip chip-dicom">@modality</span></dd>
+                    <dt>Study date</dt><dd>@(Model.StudyDate?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt>Study</dt><dd>@(Model.StudyDescription ?? "—")</dd>
+                </dl>
+            </div>
+        }
         <div class="panel"><partial name="_ImageInfo" model="Model" /></div>
     </div>
 </div>
-
-@if (tags.Count > 0)
-{
-    <div class="panel mt-4">
-        <h2 class="h5 mb-3">DICOM tags</h2>
-        <table class="table table-sm mb-0">
-            <thead><tr><th style="width:9rem">Tag</th><th>Name</th><th>Value</th></tr></thead>
-            @foreach (var t in tags)
-            {
-                <tr><td class="font-monospace text-muted">@t.Tag</td><td>@t.Name</td><td>@t.Value</td></tr>
-            }
-        </table>
-    </div>
-}
 
 <div class="d-flex gap-2 flex-wrap mt-4">
     <a asp-controller="Diagnostics" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Patient's reports</a>
