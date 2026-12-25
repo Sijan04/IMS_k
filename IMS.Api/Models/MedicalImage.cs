@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using System.ComponentModel.DataAnnotations;
 using IMS.Shared;
 
@@ -32,4 +33,24 @@ public class MedicalImage
     public long SizeBytes { get; set; }
 
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
+
+    // ---- DICOM details (only filled for .dcm files). Patient-identifying tags are removed
+    //      from the stored file; the IMS patient record is the single source of identity.
+    public bool IsDicom { get; set; }
+
+    [StringLength(16)]
+    public string? DicomModality { get; set; }      // e.g. MR, CT, CR, DX
+
+    [StringLength(64)]
+    public string? BodyPart { get; set; }
+
+    [StringLength(128)]
+    public string? StudyDescription { get; set; }
+
+    public DateTime? StudyDate { get; set; }
+    public int? PixelWidth { get; set; }
+    public int? PixelHeight { get; set; }
+
+    [StringLength(255)]
+    public string? PreviewFileName { get; set; }    // PNG rendered from the DICOM pixels
 }

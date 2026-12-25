@@ -1,18 +1,59 @@
+@* AI-generated redesign with DICOM preview and tags (Claude). *@
 @model ImageDto
-@{ ViewData["Title"] = $"Image {Model.Id}"; }
-<h1>Image @Model.Id</h1>
-<div class="row">
-    <div class="col-md-7"><img src="@Url.Action("File", new { id = Model.Id })" class="img-fluid border" alt="@Model.FileName" /></div>
-    <div class="col-md-5"><partial name="_ImageInfo" model="Model" /></div>
+@{
+    ViewData["Title"] = $"Image {Model.Id}";
+    var tags = ViewData["DicomTags"] as List<DicomTagDto> ?? new();
+}
+<div class="page-head">
+    <div>
+        <h1>Image #@Model.Id @if (Model.IsDicom) { <span class="chip chip-dicom align-middle">DICOM</span> }</h1>
+        <p class="page-sub">@Model.ImageType · @Model.Disease · @Model.PatientName</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+        {
+            <a asp-controller="Diagnostics" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-imageId="@Model.Id" class="btn btn-primary">Write diagnostic report</a>
+        }
+        <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Download @(Model.IsDicom ? ".dcm" : "file")</a>
+    </div>
 </div>
-@if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel viewer">
+            @{ ViewData["ThumbHeight"] = "460px"; }
+            <partial name="_ImageThumb" model="Model" />
+        </div>
+        @if (Model.IsDicom)
+        {
+            <p class="small text-muted mt-2">Preview rendered from the DICOM pixel data. Patient-identifying tags were removed from the stored file when it was uploaded.</p>
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="panel"><partial name="_ImageInfo" model="Model" /></div>
+    </div>
+</div>
+
+@if (tags.Count > 0)
 {
-    <a asp-controller="Diagnostics" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-imageId="@Model.Id" class="btn btn-primary">Write diagnostic report</a>
+    <div class="panel mt-4">
+        <h2 class="h5 mb-3">DICOM tags</h2>
+        <table class="table table-sm mb-0">
+            <thead><tr><th style="width:9rem">Tag</th><th>Name</th><th>Value</th></tr></thead>
+            @foreach (var t in tags)
+            {
+                <tr><td class="font-monospace text-muted">@t.Tag</td><td>@t.Name</td><td>@t.Value</td></tr>
+            }
+        </table>
+    </div>
 }
-<a asp-controller="Diagnostics" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Patient's reports</a>
-<a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task</a>
-@if (User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Radiologist))
-{
-    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
-}
-<a asp-action="Index" class="btn btn-link">Back to images</a>
+
+<div class="d-flex gap-2 flex-wrap mt-4">
+    <a asp-controller="Diagnostics" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Patient's reports</a>
+    <a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task</a>
+    @if (User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Radiologist))
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+    }
+    <a asp-action="Index" class="btn btn-link">Back to images</a>
+</div>

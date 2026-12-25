@@ -1,9 +1,11 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 namespace IMS.Api.Services;
 
 // Where image files live. Kept behind an interface so it could be swapped for cloud storage.
 public interface IImageStorage
 {
     Task<string> SaveAsync(Stream content, string originalFileName);
+    Task<string> SaveBytesAsync(byte[] content, string extension);
     Stream? Open(string storedFileName);
     void Delete(string storedFileName);
 }
@@ -26,6 +28,13 @@ public class LocalImageStorage : IImageStorage
         var stored = $"{Guid.NewGuid():N}{Path.GetExtension(originalFileName).ToLowerInvariant()}";
         await using var file = File.Create(Path.Combine(_root, stored));
         await content.CopyToAsync(file);
+        return stored;
+    }
+
+    public async Task<string> SaveBytesAsync(byte[] content, string extension)
+    {
+        var stored = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+        await File.WriteAllBytesAsync(Path.Combine(_root, stored), content);
         return stored;
     }
 

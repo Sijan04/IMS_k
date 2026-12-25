@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -85,6 +86,20 @@ public class ImsApiClient
         return (await response.Content.ReadAsByteArrayAsync(),
                 response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream");
     }
+
+    // Browser-friendly picture of an image (PNG rendered from DICOM when needed); null when none exists.
+    public async Task<(byte[] Bytes, string ContentType)?> GetImagePreviewAsync(int id, bool asPatient = false)
+    {
+        using var response = await _http.GetAsync(asPatient ? $"api/me/images/{id}/preview" : $"api/images/{id}/preview");
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        await EnsureSuccessAsync(response);
+        return (await response.Content.ReadAsByteArrayAsync(),
+                response.Content.Headers.ContentType?.MediaType ?? "image/png");
+    }
+
+    // Non-identifying DICOM tags of a stored DICOM file.
+    public async Task<List<DicomTagDto>> GetDicomTagsAsync(int id) =>
+        await GetOrNullAsync<List<DicomTagDto>>($"api/images/{id}/dicom-tags") ?? new();
 
     // ---------- Workflow tasks ----------
     public Task<List<WorkflowTaskDto>> GetTasksAsync(int? patientId = null, int? staffId = null, TaskState? state = null) =>

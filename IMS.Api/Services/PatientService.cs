@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Data;
 using IMS.Api.Models;
 using IMS.Shared;
@@ -74,7 +75,8 @@ public class PatientService : IPatientService
     {
         var existing = await _db.Patients.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id);
         if (existing is null) return false;
-        var files = existing.Images.Select(i => i.StoredFileName).ToList();
+        var files = existing.Images.Select(i => i.StoredFileName)
+            .Concat(existing.Images.Where(i => i.PreviewFileName != null).Select(i => i.PreviewFileName!)).ToList();
         _db.Patients.Remove(existing);
         await _db.SaveChangesAsync();
         foreach (var f in files) _storage.Delete(f);

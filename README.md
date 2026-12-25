@@ -1,4 +1,8 @@
-# ABC Healthcare - Image Management System (CI7250)
+# ABC Healthcare - Image Management System (practice project)
+
+> **Note on authorship:** this project was largely written with Claude (Anthropic's AI assistant).
+> It is a personal practice/learning project and is **not** the CI7250 coursework submission.
+> Files written or changed by the AI say so in a header comment.
 
 Service-oriented prototype: one server-side service (Web API) that owns the data and business
 logic, and several independent clients that use it over HTTP/JSON.
@@ -30,6 +34,24 @@ logic, and several independent clients that use it over HTTP/JSON.
 - **Totals**: number of patients, staff, images, tasks and **total cost**, cost per patient (`/api/reports/summary`).
 - **Patient history report**: details, images and tasks in date order with total cost (`/api/reports/patients/{id}/history`), printable in the web client.
 - **Accounts and privacy**: patients and staff can have a login (`POST /api/auth/login` returns a JWT). Role-based permissions on every endpoint; patients only see their own record via `/api/me`. Every API call is written to an **audit log** (`/api/audit`, admin only). Each client application also has its own API key (`X-Api-Key`). Image files are stored under random names and only served through the API; passwords are stored hashed.
+
+## DICOM images
+
+- Upload `.dcm` files on the Images page (or `POST /api/images`). The API opens them with
+  **fo-dicom 5.2.6** and rejects anything that is not valid DICOM or has no pixel data.
+- The image type comes from the file's **Modality (0008,0060)** tag: `MR` → MRI, `CT` → CT,
+  `CR/DX/DR/XA/RF/MG/...` → X-ray, `US` → Ultrasound. Other modalities keep the type chosen in the form.
+- **Privacy:** before the file is stored, identifying tags (patient name, birth date, address, phone,
+  other IDs, referring/performing physician, institution, accession number, ...) are removed.
+  `PatientID` becomes `IMS-<patient id>` and `PatientIdentityRemoved` is set to `YES`.
+  The IMS patient record is the only place a name is kept.
+- **Preview:** the first frame is rendered with fo-dicom's built-in `RawImageManager` and written as
+  PNG by a small encoder in `Services/PngWriter.cs`. No ImageSharp/System.Drawing is used
+  (the ImageSharp version pulled in by `fo-dicom.Imaging.ImageSharp` has known security advisories).
+  Compressed transfer syntaxes (e.g. JPEG 2000) need extra codecs, so those files are stored without a preview.
+- Endpoints: `GET /api/images/{id}/preview`, `GET /api/images/{id}/dicom-tags` (non-identifying tags only),
+  `GET /api/me/images/{id}/preview` for patients.
+- Test only with generated or de-identified sample files, never real patient scans.
 
 ## Who may do what
 

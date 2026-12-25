@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
@@ -37,6 +38,30 @@ public class ImageDto
 
     [Display(Name = "Uploaded at")]
     public DateTime UploadedAt { get; set; }
+
+    // DICOM details (null for ordinary picture files)
+    public bool IsDicom { get; set; }
+    [Display(Name = "DICOM modality")]
+    public string? DicomModality { get; set; }
+    [Display(Name = "Body part")]
+    public string? BodyPart { get; set; }
+    [Display(Name = "Study")]
+    public string? StudyDescription { get; set; }
+    [Display(Name = "Study date")]
+    public DateTime? StudyDate { get; set; }
+    public int? PixelWidth { get; set; }
+    public int? PixelHeight { get; set; }
+
+    // True when the browser can show a picture of this image (PNG/JPEG file, or a rendered DICOM).
+    public bool HasPreview { get; set; }
+}
+
+// One DICOM tag shown to users (patient-identifying tags are never included).
+public class DicomTagDto
+{
+    public string Tag { get; set; } = string.Empty;    // e.g. (0008,0060)
+    public string Name { get; set; } = string.Empty;   // e.g. Modality
+    public string Value { get; set; } = string.Empty;
 }
 
 // Fields a client sends together with the image file when uploading.

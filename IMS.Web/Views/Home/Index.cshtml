@@ -1,52 +1,66 @@
+@* AI-generated redesign (Claude). *@
 @model SummaryReportDto
-@{ ViewData["Title"] = "Dashboard"; }
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxType = Math.Max(1, Model.ImagesByType.Values.DefaultIfEmpty(0).Max());
+    var maxDisease = Math.Max(1, Model.ImagesByDisease.Values.DefaultIfEmpty(0).Max());
+}
+<div class="page-head">
+    <div>
+        <h1>Good to see you, @(User.FindFirst("display_name")?.Value ?? User.Identity?.Name)</h1>
+        <p class="page-sub">Live figures from the IMS Web API.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Images" asp-action="Upload" class="btn btn-primary">+ Upload image</a>
+        <a asp-controller="Patients" asp-action="Create" class="btn btn-outline-primary">+ New patient</a>
+    </div>
+</div>
 
-<h1>ABC Healthcare - Image Management System</h1>
-<p class="text-muted">All figures below come live from the IMS Web API.</p>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalPatients</div>Patients</div></div></div>
-    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalStaff</div>Staff</div></div></div>
-    <div class="col-md-2"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalImages</div>Images</div></div></div>
-    <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="fs-2">@Model.TotalTasks <small class="fs-6 text-muted">(@Model.OpenTasks open)</small></div>Workflow tasks</div></div></div>
-    <div class="col-md-3"><div class="card text-center border-primary"><div class="card-body"><div class="fs-2">@Model.TotalCost.ToString("C")</div>Total cost</div></div></div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl"><a asp-controller="Patients" asp-action="Index" class="stat"><div class="stat-label">Patients</div><div class="stat-value">@Model.TotalPatients</div></a></div>
+    <div class="col-6 col-xl"><a asp-controller="Staff" asp-action="Index" class="stat" style="--accent:#dbeafe"><div class="stat-label">Staff</div><div class="stat-value">@Model.TotalStaff</div></a></div>
+    <div class="col-6 col-xl"><a asp-controller="Images" asp-action="Index" class="stat" style="--accent:#ede9fe"><div class="stat-label">Images</div><div class="stat-value">@Model.TotalImages</div></a></div>
+    <div class="col-6 col-xl"><a asp-controller="Tasks" asp-action="Index" class="stat" style="--accent:#fef3c7"><div class="stat-label">Workflow tasks</div><div class="stat-value">@Model.TotalTasks</div><div class="stat-note">@Model.OpenTasks open</div></a></div>
+    <div class="col-12 col-xl"><div class="stat" style="--accent:#d1fae5"><div class="stat-label">Total cost</div><div class="stat-value">@Model.TotalCost.ToString("C")</div></div></div>
 </div>
 <div class="row g-3 mb-4">
-    <div class="col-md-3"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Draft" class="text-decoration-none"><div class="card text-center border-warning"><div class="card-body"><div class="fs-2">@Model.DraftReports</div>Reports waiting for confirmation</div></div></a></div>
-    <div class="col-md-3"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Confirmed" class="text-decoration-none"><div class="card text-center border-success"><div class="card-body"><div class="fs-2">@Model.ConfirmedReports</div>Confirmed diagnoses</div></div></a></div>
+    <div class="col-md-6"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Draft" class="stat" style="--accent:#fde68a"><div class="stat-label">Reports waiting for a second doctor</div><div class="stat-value">@Model.DraftReports</div></a></div>
+    <div class="col-md-6"><a asp-controller="Diagnostics" asp-action="Index" asp-route-status="Confirmed" class="stat" style="--accent:#a7f3d0"><div class="stat-label">Confirmed diagnoses</div><div class="stat-value">@Model.ConfirmedReports</div></a></div>
 </div>
 
-<div class="row">
-    <div class="col-md-4">
-        <h4>Images by type</h4>
-        <table class="table table-sm">
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel mb-4">
+            <h2 class="h6 text-uppercase text-muted mb-3">Images by type</h2>
             @foreach (var kv in Model.ImagesByType.OrderByDescending(k => k.Value))
             {
-                <tr><td><a asp-controller="Images" asp-action="Index" asp-route-type="@kv.Key">@kv.Key</a></td><td class="text-end">@kv.Value</td></tr>
+                <div class="bar-row"><a asp-controller="Images" asp-action="Index" asp-route-type="@kv.Key">@kv.Key</a><div class="bar"><span style="width:@(kv.Value * 100 / maxType)%"></span></div><span class="text-end fw-semibold">@kv.Value</span></div>
             }
-            @if (Model.ImagesByType.Count == 0) { <tr><td class="text-muted">No images yet.</td></tr> }
-        </table>
-        <h4>Images by disease</h4>
-        <table class="table table-sm">
+            @if (Model.ImagesByType.Count == 0) { <p class="text-muted mb-0">No images yet.</p> }
+        </div>
+        <div class="panel">
+            <h2 class="h6 text-uppercase text-muted mb-3">Images by disease</h2>
             @foreach (var kv in Model.ImagesByDisease.OrderByDescending(k => k.Value))
             {
-                <tr><td>@kv.Key</td><td class="text-end">@kv.Value</td></tr>
+                <div class="bar-row"><span class="text-truncate">@kv.Key</span><div class="bar"><span style="width:@(kv.Value * 100 / maxDisease)%"></span></div><span class="text-end fw-semibold">@kv.Value</span></div>
             }
-            @if (Model.ImagesByDisease.Count == 0) { <tr><td class="text-muted">No images yet.</td></tr> }
-        </table>
+            @if (Model.ImagesByDisease.Count == 0) { <p class="text-muted mb-0">No images yet.</p> }
+        </div>
     </div>
-    <div class="col-md-8">
-        <h4>Cost per patient</h4>
-        <table class="table table-striped table-sm">
-            <thead><tr><th>ID</th><th>Patient</th><th class="text-end">Tasks</th><th class="text-end">Total cost</th><th></th></tr></thead>
-            @foreach (var p in Model.CostPerPatient)
-            {
-                <tr>
-                    <td>@p.PatientId</td><td>@p.PatientName</td>
-                    <td class="text-end">@p.TaskCount</td><td class="text-end">@p.TotalCost.ToString("C")</td>
-                    <td class="text-end"><a asp-controller="Patients" asp-action="History" asp-route-id="@p.PatientId">History</a></td>
-                </tr>
-            }
-        </table>
+    <div class="col-lg-8">
+        <div class="panel">
+            <h2 class="h6 text-uppercase text-muted mb-3">Cost per patient</h2>
+            <table class="table table-hover table-sm mb-0">
+                <thead><tr><th>ID</th><th>Patient</th><th class="text-end">Tasks</th><th class="text-end">Total cost</th><th></th></tr></thead>
+                @foreach (var p in Model.CostPerPatient)
+                {
+                    <tr>
+                        <td class="text-muted">@p.PatientId</td><td class="fw-semibold">@p.PatientName</td>
+                        <td class="text-end">@p.TaskCount</td><td class="text-end">@p.TotalCost.ToString("C")</td>
+                        <td class="text-end"><a asp-controller="Patients" asp-action="History" asp-route-id="@p.PatientId">History →</a></td>
+                    </tr>
+                }
+            </table>
+        </div>
     </div>
 </div>

@@ -1,4 +1,7 @@
+// AI-generated: written with Claude (Anthropic). Not part of the CI7250 coursework submission.
 using System.Text;
+using FellowOakDicom;
+using FellowOakDicom.Imaging;
 using System.Text.Json.Serialization;
 using IMS.Api.Data;
 using IMS.Api.Security;
@@ -40,6 +43,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 // ---- Business services (interface -> implementation). Controllers only know the interfaces.
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
+builder.Services.AddSingleton<IDicomProcessor, DicomProcessor>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
@@ -77,6 +81,12 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var app = builder.Build();
+
+// fo-dicom: render DICOM pixels into plain BGRA byte arrays (no extra imaging library needed).
+new DicomSetupBuilder()
+    .RegisterServices(s => s.AddFellowOakDicom().AddImageManager<RawImageManager>())
+    .SkipValidation()
+    .Build();
 
 // Apply pending migrations at startup; in Development also create the demo logins.
 using (var scope = app.Services.CreateScope())

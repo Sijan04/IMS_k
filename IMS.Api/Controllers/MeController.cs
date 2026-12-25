@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Security;
 using IMS.Api.Services;
 using IMS.Shared;
@@ -42,5 +43,15 @@ public class MeController : ImsControllerBase
         if (image is null || image.PatientId != _user.PatientId) return NotFound();
         var file = await _images.OpenFileAsync(id);
         return file is null ? NotFound() : File(file.Value.Content, file.Value.ContentType, file.Value.FileName);
+    }
+
+    // GET api/me/images/5/preview  -> browser picture of one of the patient's own images
+    [HttpGet("images/{id:int}/preview")]
+    public async Task<IActionResult> ImagePreview(int id)
+    {
+        var image = await _images.GetByIdAsync(id);
+        if (image is null || image.PatientId != _user.PatientId) return NotFound();
+        var preview = await _images.OpenPreviewAsync(id);
+        return preview is null ? NotFound() : File(preview.Value.Content, preview.Value.ContentType);
     }
 }

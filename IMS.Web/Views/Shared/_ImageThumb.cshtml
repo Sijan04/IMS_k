@@ -1,0 +1,11 @@
+@* AI-generated (Claude). Picture of an image, or a neat placeholder when the browser cannot show it. *@
+@model ImageDto
+@{ var height = ViewData["ThumbHeight"] as string ?? "170px"; }
+@if (Model.HasPreview)
+{
+    <img src="@Url.Action("Preview", "Images", new { id = Model.Id })" class="thumb" style="height:@height" alt="@Model.ImageType image @Model.Id" loading="lazy" />
+}
+else
+{
+    <div class="thumb thumb-empty" style="height:@height"><span>@Model.ImageType</span><small>no preview</small></div>
+}

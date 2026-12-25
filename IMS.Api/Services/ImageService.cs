@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Data;
 using IMS.Api.Models;
 using IMS.Shared;
@@ -11,6 +12,8 @@ public interface IImageService
     Task<List<ImageDto>> SearchAsync(int? patientId, ImageType? type, int? diseaseId, string? disease);
     Task<ImageDto?> GetByIdAsync(int id);
     Task<(Stream Content, string ContentType, string FileName)?> OpenFileAsync(int id);
+    Task<(Stream Content, string ContentType)?> OpenPreviewAsync(int id);
+    Task<List<DicomTagDto>?> GetDicomTagsAsync(int id);
     Task<(ImageDto? Image, string? Error)> UploadAsync(ImageUploadDto meta, Stream content, string fileName, string contentType, long size);
     Task<bool> DeleteAsync(int id);
 }
@@ -20,11 +23,13 @@ public class ImageService : IImageService
 {
     private readonly ImsDbContext _db;
     private readonly IImageStorage _storage;
+    private readonly IDicomProcessor _dicom;
 
-    public ImageService(ImsDbContext db, IImageStorage storage)
+    public ImageService(ImsDbContext db, IImageStorage storage, IDicomProcessor dicom)
     {
         _db = db;
         _storage = storage;
+        _dicom = dicom;
     }
 
     public async Task<List<ImageDto>> SearchAsync(int? patientId, ImageType? type, int? diseaseId, string? disease)
@@ -67,12 +72,40 @@ public class ImageService : IImageService
         return stream is null ? null : (stream, image.ContentType, image.FileName);
     }
 
+    // Picture preview for the browser: the file itself for PNG/JPEG, the rendered PNG for DICOM.
+    public async Task<(Stream Content, string ContentType)?> OpenPreviewAsync(int id)
+    {
+        var image = await _db.Images.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+        if (image is null) return null;
+        if (image.IsDicom)
+        {
+            var png = image.PreviewFileName is null ? null : _storage.Open(image.PreviewFileName);
+            return png is null ? null : (png, "image/png");
+        }
+        if (!Mapping.IsBrowserImage(image.ContentType)) return null;
+        var stream = _storage.Open(image.StoredFileName);
+        return stream is null ? null : (stream, image.ContentType);
+    }
+
+    // Non-identifying DICOM tags of a stored file (null when the image is not DICOM).
+    public async Task<List<DicomTagDto>?> GetDicomTagsAsync(int id)
+    {
+        var image = await _db.Images.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+        if (image is null || !image.IsDicom) return null;
+        await using var stream = _storage.Open(image.StoredFileName);
+        return stream is null ? null : await _dicom.ReadTagsAsync(stream);
+    }
+
     public async Task<(ImageDto? Image, string? Error)> UploadAsync(ImageUploadDto meta, Stream content, string fileName, string contentType, long size)
     {
         if (!await _db.Patients.AnyAsync(p => p.Id == meta.PatientId)) return (null, $"Patient {meta.PatientId} does not exist.");
         if (!await _db.Diseases.AnyAsync(d => d.Id == meta.DiseaseId)) return (null, $"Disease {meta.DiseaseId} is not in the list.");
 
-        var stored = await _storage.SaveAsync(content, fileName);
+        // Read the whole upload once, so we can check whether it is DICOM.
+        using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer);
+        var bytes = buffer.ToArray();
+
         var image = new MedicalImage
         {
             PatientId = meta.PatientId,
@@ -80,11 +113,35 @@ public class ImageService : IImageService
             DiseaseId = meta.DiseaseId,
             Description = meta.Description,
             FileName = Path.GetFileName(fileName),
-            StoredFileName = stored,
             ContentType = contentType,
             SizeBytes = size,
             UploadedAt = DateTime.UtcNow
         };
+
+        if (_dicom.LooksLikeDicom(fileName, bytes))
+        {
+            var dicom = await _dicom.ProcessAsync(new MemoryStream(bytes), meta.PatientId);
+            if (dicom.Error is not null) return (null, dicom.Error);
+
+            image.IsDicom = true;
+            image.ContentType = "application/dicom";
+            image.ImageType = dicom.ImageType ?? meta.ImageType;   // the file's own Modality wins
+            image.DicomModality = dicom.Modality;
+            image.BodyPart = dicom.BodyPart;
+            image.StudyDescription = dicom.StudyDescription;
+            image.StudyDate = dicom.StudyDate;
+            image.PixelWidth = dicom.Width;
+            image.PixelHeight = dicom.Height;
+            image.SizeBytes = dicom.DeidentifiedFile.Length;
+            image.StoredFileName = await _storage.SaveBytesAsync(dicom.DeidentifiedFile, ".dcm");
+            if (dicom.PreviewPng is not null)
+                image.PreviewFileName = await _storage.SaveBytesAsync(dicom.PreviewPng, ".png");
+        }
+        else
+        {
+            image.StoredFileName = await _storage.SaveBytesAsync(bytes, Path.GetExtension(fileName));
+        }
+
         _db.Images.Add(image);
         await _db.SaveChangesAsync();
         return (await GetByIdAsync(image.Id), null);
@@ -104,6 +161,7 @@ public class ImageService : IImageService
         _db.Images.Remove(image);
         await _db.SaveChangesAsync();
         _storage.Delete(image.StoredFileName);
+        if (image.PreviewFileName is not null) _storage.Delete(image.PreviewFileName);
         return true;
     }
 }

@@ -1,3 +1,4 @@
+// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Models;
 using IMS.Shared;
 using IMS.Shared.Dtos;
@@ -24,7 +25,11 @@ public static class Mapping
     {
         Id = i.Id, PatientId = i.PatientId, PatientName = i.Patient?.FullName,
         ImageType = i.ImageType, DiseaseId = i.DiseaseId, Disease = i.Disease?.Name ?? "", Description = i.Description,
-        FileName = i.FileName, ContentType = i.ContentType, SizeBytes = i.SizeBytes, UploadedAt = i.UploadedAt
+        FileName = i.FileName, ContentType = i.ContentType, SizeBytes = i.SizeBytes, UploadedAt = i.UploadedAt,
+        IsDicom = i.IsDicom, DicomModality = i.DicomModality, BodyPart = i.BodyPart,
+        StudyDescription = i.StudyDescription, StudyDate = i.StudyDate,
+        PixelWidth = i.PixelWidth, PixelHeight = i.PixelHeight,
+        HasPreview = i.IsDicom ? i.PreviewFileName != null : IsBrowserImage(i.ContentType)
     };
 
     public static WorkflowTaskDto ToDto(this WorkflowTask t) => new()
@@ -53,4 +58,8 @@ public static class Mapping
         if (list.Contains(ReportStatus.Confirmed)) return ImageStatus.Diagnosed;
         return list.Count > 0 ? ImageStatus.Reported : ImageStatus.Uploaded;
     }
+
+    // Picture formats every browser can display directly.
+    public static bool IsBrowserImage(string contentType) =>
+        contentType is "image/png" or "image/jpeg" or "image/gif" or "image/bmp" or "image/webp";
 }

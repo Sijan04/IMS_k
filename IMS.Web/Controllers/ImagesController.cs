@@ -1,3 +1,5 @@
+// AI-generated changes (DICOM preview, tags, download) written with Claude (Anthropic).
+// Not part of the CI7250 coursework submission.
 using IMS.Shared;
 using IMS.Shared.Dtos;
 using IMS.Web.Services;
@@ -24,8 +26,25 @@ public class ImagesController : Controller
         return View(await _api.GetImagesAsync(patientId, type, diseaseId));
     }
 
-    public async Task<IActionResult> Details(int id) =>
-        await _api.GetImageAsync(id) is { } i ? View(i) : NotFound();
+    public async Task<IActionResult> Details(int id)
+    {
+        var image = await _api.GetImageAsync(id);
+        if (image is null) return NotFound();
+        ViewData["DicomTags"] = image.IsDicom ? await _api.GetDicomTagsAsync(id) : new List<DicomTagDto>();
+        return View(image);
+    }
+
+    // Picture shown in <img> tags: the file itself, or the PNG rendered from a DICOM file.
+    public async Task<IActionResult> Preview(int id) =>
+        await _api.GetImagePreviewAsync(id) is { } p ? File(p.Bytes, p.ContentType) : NotFound();
+
+    // Download the stored file (the de-identified .dcm for DICOM images).
+    public async Task<IActionResult> Download(int id)
+    {
+        var image = await _api.GetImageAsync(id);
+        var file = image is null ? null : await _api.GetImageFileAsync(id);
+        return file is null ? NotFound() : File(file.Value.Bytes, file.Value.ContentType, image!.FileName);
+    }
 
     // The <img> tag points here; the web server fetches the bytes from the API with its key.
     public async Task<IActionResult> File(int id) =>
