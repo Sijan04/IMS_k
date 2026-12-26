@@ -1,0 +1,10 @@
+@model ImageDto
+@{ ViewData["Title"] = "Delete image"; }
+<h1>Delete image</h1>
+<div class="alert alert-warning">Are you sure you want to delete this image?</div>
+<partial name="_ImageInfo" model="Model" />
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

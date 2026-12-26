@@ -1,0 +1,68 @@
+@model ImageDto
+@{
+    ViewData["Title"] = $"Image {Model.Id}";
+    var tags = ViewData["DicomTags"] as List<DicomTagDto> ?? new();
+    var sex = tags.FirstOrDefault(t => t.Name == "Patient's Sex")?.Value switch
+    {
+        "M" => "Male", "F" => "Female", "O" => "Other", null or "" => "—", var v => v
+    };
+    var modality = Model.DicomModality switch
+    {
+        "MR" => "MRI (MR)", "CT" => "CT", "US" => "Ultrasound (US)", null => "—",
+        "CR" or "DX" or "DR" => $"X-ray ({Model.DicomModality})", var m => m
+    };
+}
+<div class="page-head">
+    <div>
+        <h1>Image #@Model.Id @if (Model.IsDicom) { <span class="chip chip-dicom align-middle">DICOM</span> }</h1>
+        <p class="page-sub">@Model.ImageType · @Model.Disease · @Model.PatientName</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (User.IsInRole(AppRoles.Doctor) || User.IsInRole(AppRoles.Radiologist))
+        {
+            <a asp-controller="Diagnostics" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-imageId="@Model.Id" class="btn btn-primary">Write diagnostic report</a>
+        }
+        <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Download @(Model.IsDicom ? ".dcm" : "file")</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel viewer">
+            @{ ViewData["ThumbHeight"] = "460px"; }
+            <partial name="_ImageThumb" model="Model" />
+        </div>
+        @if (Model.IsDicom)
+        {
+            <p class="small text-muted mt-2">Preview rendered from the DICOM pixel data. Patient-identifying tags were removed from the stored file when it was uploaded.</p>
+        }
+    </div>
+    <div class="col-lg-5">
+        @if (Model.IsDicom)
+        {
+            <div class="panel mb-3">
+                <h2 class="h6 text-uppercase text-muted mb-3">DICOM details</h2>
+                <dl class="info-list">
+                    <dt>Patient ID</dt><dd>@(tags.FirstOrDefault(t => t.Name == "Patient ID")?.Value ?? $"IMS-{Model.PatientId}")</dd>
+                    <dt>Patient name</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.PatientName</a></dd>
+                    <dt>Patient's sex</dt><dd>@sex</dd>
+                    <dt>Body part</dt><dd>@(Model.BodyPart ?? "—")</dd>
+                    <dt>Modality</dt><dd><span class="chip chip-dicom">@modality</span></dd>
+                    <dt>Study date</dt><dd>@(Model.StudyDate?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt>Study</dt><dd>@(Model.StudyDescription ?? "—")</dd>
+                </dl>
+            </div>
+        }
+        <div class="panel"><partial name="_ImageInfo" model="Model" /></div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mt-4">
+    <a asp-controller="Diagnostics" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Patient's reports</a>
+    <a asp-controller="Tasks" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Add task</a>
+    @if (User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Radiologist))
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+    }
+    <a asp-action="Index" class="btn btn-link">Back to images</a>
+</div>

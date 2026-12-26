@@ -1,0 +1,5 @@
+@model ImageStatus
+@{
+    var css = Model switch { ImageStatus.Diagnosed => "bg-success", ImageStatus.Reported => "bg-warning text-dark", _ => "bg-light text-dark border" };
+}
+<span class="badge @css">@Model</span>

@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 sqlserver.env
+
+# Uploaded medical images (runtime data)
+IMS.Api/ImageStore/
+sqlserver.env

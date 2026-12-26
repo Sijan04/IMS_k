@@ -1,19 +1,19 @@
-@model List<IMS.Web.Models.Patient>
+@model List<PatientDto>
 @{ ViewData["Title"] = "Patients"; }
 
 <h1>Patients</h1>
 
-@if (TempData["Message"] is string msg)
-{
-    <div class="alert alert-success">@msg</div>
-}
+<partial name="_Message" />
 
 <div class="d-flex justify-content-between mb-3">
     <form asp-action="Index" method="get" class="d-flex">
-        <input type="text" name="search" value="@ViewData["Search"]" class="form-control me-2" placeholder="Search by name" />
+        <input type="text" name="search" value="@ViewData["Search"]" class="form-control me-2" placeholder="Search by name or ID" />
         <button type="submit" class="btn btn-outline-secondary">Search</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary">+ New patient</a>
+    @if (User.IsInRole("Administrator") || User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ New patient</a>
+    }
 </div>
 
 <p>Total patients: <strong>@ViewData["Total"]</strong></p>
@@ -33,8 +33,15 @@
             <td>@p.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
             <td class="text-end">
                 <a asp-action="Details" asp-route-id="@p.Id">Details</a> |
-                <a asp-action="Edit" asp-route-id="@p.Id">Edit</a> |
-                <a asp-action="Delete" asp-route-id="@p.Id" class="text-danger">Delete</a>
+                <a asp-action="History" asp-route-id="@p.Id">History</a> |
+                @if (User.IsInRole("Administrator") || User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+                {
+                    <a asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                }
+                @if (User.IsInRole("Administrator"))
+                {
+                    <text> | <a asp-action="Delete" asp-route-id="@p.Id" class="text-danger">Delete</a></text>
+                }
             </td>
         </tr>
     }

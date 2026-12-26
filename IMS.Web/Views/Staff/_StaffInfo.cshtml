@@ -1,0 +1,11 @@
+@model StaffDto
+<dl class="row">
+    <dt class="col-sm-3">Staff ID</dt><dd class="col-sm-9">@Model.Id</dd>
+    <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">@Model.FullName</dd>
+    <dt class="col-sm-3">Role</dt><dd class="col-sm-9">@Model.Role</dd>
+    <dt class="col-sm-3">Department</dt><dd class="col-sm-9">@Model.Department</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@Model.Phone</dd>
+    <dt class="col-sm-3">Login</dt><dd class="col-sm-9">@(Model.Username ?? "none")</dd>
+    <dt class="col-sm-3">Joined on</dt><dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</dd>
+</dl>

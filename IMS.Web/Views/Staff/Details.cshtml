@@ -1,0 +1,21 @@
+@model StaffDto
+@{
+    ViewData["Title"] = "Staff details";
+    var tasks = ViewData["Tasks"] as List<WorkflowTaskDto> ?? new();
+}
+<h1>Staff details</h1>
+<partial name="_StaffInfo" model="Model" />
+
+<h4>Assigned tasks (@tasks.Count)</h4>
+<table class="table table-sm">
+    <thead><tr><th>Created</th><th>Patient</th><th>Task</th><th>Status</th><th class="text-end">Cost</th></tr></thead>
+    @foreach (var t in tasks)
+    {
+        <tr><td>@t.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@t.PatientName</td><td>@t.Title</td><td>@t.State</td><td class="text-end">@t.Cost.ToString("C")</td></tr>
+    }
+</table>
+@if (User.IsInRole(AppRoles.Administrator))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+}
+<a asp-action="Index" class="btn btn-link">Back to list</a>

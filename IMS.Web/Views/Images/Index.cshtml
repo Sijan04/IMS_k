@@ -1,0 +1,55 @@
+@model List<ImageDto>
+@{
+    ViewData["Title"] = "Medical images";
+    var selectedType = ViewData["Type"] as ImageType?;
+    var selectedDisease = ViewData["DiseaseId"] as int?;
+    var diseases = ViewData["Diseases"] as List<DiseaseDto> ?? new();
+}
+<div class="page-head"><div><h1>Medical images</h1><p class="page-sub">MRI, CT, X-ray and ultrasound images, including DICOM files.</p></div></div>
+<partial name="_Message" />
+
+<div class="toolbar">
+    <form asp-action="Index" method="get" class="d-flex gap-2 flex-wrap">
+        <input type="number" name="patientId" value="@ViewData["PatientId"]" class="form-control" placeholder="Patient ID" style="width:9rem" />
+        <select name="type" class="form-select" style="width:10rem">
+            <option value="">All types</option>
+            @foreach (var t in Enum.GetValues<ImageType>())
+            {
+                <option value="@t" selected="@(t == selectedType)">@t</option>
+            }
+        </select>
+        <select name="diseaseId" class="form-select" style="width:12rem">
+            <option value="">All diseases</option>
+            @foreach (var d in diseases)
+            {
+                <option value="@d.Id" selected="@(d.Id == selectedDisease)">@d.Name</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+    </form>
+    @if (User.IsInRole("Administrator") || User.IsInRole("Technician") || User.IsInRole("Radiologist") || User.IsInRole("Doctor"))
+    {
+        <a asp-action="Upload" asp-route-patientId="@ViewData["PatientId"]" class="btn btn-primary">+ Upload image</a>
+    }
+</div>
+
+<div class="row g-3">
+@foreach (var i in Model)
+{
+    <div class="col-sm-6 col-lg-3">
+        <a asp-action="Details" asp-route-id="@i.Id" class="image-card">
+            <partial name="_ImageThumb" model="i" />
+            <div class="image-card-body">
+                <div class="d-flex gap-1 flex-wrap mb-2">
+                    <span class="chip chip-type">@i.ImageType</span>
+                    @if (i.IsDicom) { <span class="chip chip-dicom">DICOM @i.DicomModality</span> }
+                    <partial name="_ImageStatus" model="i.Status" />
+                </div>
+                <div class="fw-semibold">@i.PatientName</div>
+                <div class="small text-muted">#@i.Id · @i.Disease · @i.UploadedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
+            </div>
+        </a>
+    </div>
+}
+@if (Model.Count == 0) { <div class="empty">No images found.</div> }
+</div>

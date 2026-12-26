@@ -1,0 +1,10 @@
+@model DiagnosticReportEditDto
+@{ ViewData["Title"] = "New diagnostic report"; }
+<h1>New diagnostic report</h1>
+<p class="text-muted">Saved as a <strong>Draft</strong> with you as author. A different doctor must confirm it before it becomes the patient's diagnosis.</p>
+<form asp-action="Create" method="post" class="col-md-8">
+    <partial name="_ReportForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Save draft</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

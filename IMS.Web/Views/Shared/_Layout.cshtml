@@ -1,49 +1,71 @@
-﻿<!DOCTYPE html>
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string c) => controller == c ? "active" : "";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var name = User.FindFirst("display_name")?.Value ?? User.Identity?.Name ?? "";
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - IMS.Web</title>
+    <title>@ViewData["Title"] - ABC Healthcare IMS</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/IMS.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">IMS.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Patients" asp-action="Index">Patients</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+<body class="@(signedIn ? "app" : "app-guest")">
+@if (signedIn)
+{
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="@(User.IsInRole(AppRoles.Patient) ? "MyRecord" : "Home")" asp-action="Index">
+            <span class="brand-mark">+</span>
+            <span><strong>ABC Healthcare</strong><small>Image Management</small></span>
+        </a>
+        <nav class="side-nav">
+            @if (User.IsInRole(AppRoles.Patient))
+            {
+                <a class="@Active("MyRecord")" asp-controller="MyRecord" asp-action="Index"><i>●</i> My record</a>
+            }
+            else
+            {
+                <div class="side-label">Overview</div>
+                <a class="@Active("Home")" asp-controller="Home" asp-action="Index"><i>◧</i> Dashboard</a>
+                <div class="side-label">Clinical</div>
+                <a class="@Active("Patients")" asp-controller="Patients" asp-action="Index"><i>◉</i> Patients</a>
+                <a class="@Active("Images")" asp-controller="Images" asp-action="Index"><i>▣</i> Images</a>
+                <a class="@Active("Diagnostics")" asp-controller="Diagnostics" asp-action="Index"><i>✎</i> Reports</a>
+                <a class="@Active("Tasks")" asp-controller="Tasks" asp-action="Index"><i>☰</i> Tasks</a>
+                <div class="side-label">Administration</div>
+                <a class="@Active("Staff")" asp-controller="Staff" asp-action="Index"><i>◎</i> Staff</a>
+                <a class="@Active("Diseases")" asp-controller="Diseases" asp-action="Index"><i>◇</i> Diseases</a>
+            }
         </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+        <form asp-controller="Account" asp-action="Logout" method="post" class="side-user">
+            <div class="avatar">@(name.Length > 0 ? name[..1].ToUpper() : "?")</div>
+            <div class="flex-grow-1 overflow-hidden">
+                <div class="text-truncate fw-semibold">@name</div>
+                <div class="small opacity-75">@role</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-light" title="Log out">Log out</button>
+        </form>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+            <div class="topbar-title">@ViewData["Title"]</div>
+            <span class="topbar-pill">Connected to IMS.Api</span>
+        </header>
+        <main role="main" class="content">
             @RenderBody()
         </main>
+        <footer class="app-footer">© 2026 ABC Healthcare · Image Management System (web client of IMS.Api)</footer>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - IMS.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+}
+else
+{
+    <main role="main">@RenderBody()</main>
+}
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

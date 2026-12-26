@@ -1,0 +1,12 @@
+@model PatientHistoryDto
+@{ ViewData["Title"] = $"History - {Model.Patient.FullName}"; }
+
+<div class="d-flex justify-content-between align-items-center">
+    <h1>Patient history report</h1>
+    <button onclick="window.print()" class="btn btn-outline-secondary d-print-none">Print</button>
+</div>
+<p class="text-muted">Generated @Model.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+
+<partial name="_HistoryBody" model="Model" />
+
+<a asp-action="Details" asp-route-id="@Model.Patient.Id" class="btn btn-link d-print-none">Back to patient</a>

@@ -1,4 +1,4 @@
-@model IMS.Web.Models.Patient
+@model PatientDto
 @{ ViewData["Title"] = "Create patient"; }
 
 <h1>Create patient</h1>
@@ -6,6 +6,8 @@
 <form asp-action="Create" method="post" class="col-md-6">
 
     <partial name="_PatientForm" model="Model" />
+    @{ ViewData["Username"] = Model.Username; ViewData["LoginHint"] = "Gives the patient a login that shows only their own record and confirmed diagnoses."; }
+    <partial name="_LoginFields" />
     <button type="submit" class="btn btn-primary">Save</button>
     <a asp-action="Index" class="btn btn-link">Back to list</a>
 </form>

@@ -1,0 +1,41 @@
+@model ImageUploadDto
+@{
+    ViewData["Title"] = "Upload image";
+    var patientsList = ViewData["Patients"] as List<SelectListItem> ?? new();
+    var diseasesList = ViewData["Diseases"] as List<SelectListItem> ?? new();
+}
+<div class="page-head"><div><h1>Upload medical image</h1><p class="page-sub">Pictures (JPG, PNG) or DICOM files (.dcm) from the scanner.</p></div></div>
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="panel col-lg-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="PatientId" class="form-label">Patient</label>
+        <select asp-for="PatientId" asp-items="patientsList" class="form-select">
+            <option value="">-- choose patient --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageType" class="form-label"></label>
+        <select asp-for="ImageType" asp-items="Html.GetEnumSelectList<ImageType>()" class="form-select"></select>
+        <div class="form-text">For DICOM files the type is read from the file's Modality tag (MR → MRI, CT → CT, CR/DX → X-ray) and overrides this choice.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DiseaseId" class="form-label"></label>
+        <select asp-for="DiseaseId" asp-items="diseasesList" class="form-select">
+            <option value="">-- choose disease --</option>
+        </select>
+        <span asp-validation-for="DiseaseId" class="text-danger"></span>
+        <div class="form-text">Missing from the list? An administrator can add it under Diseases.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="file">Image file (jpg, png, gif, bmp, tif, dcm; max 20 MB)</label>
+        <input type="file" name="file" id="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.bmp,.tif,.tiff,.dcm" />
+        <div class="form-text">DICOM files are checked, and the patient's name, birth date, address and similar tags are removed before the file is stored.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

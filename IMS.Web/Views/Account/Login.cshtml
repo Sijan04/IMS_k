@@ -1,0 +1,38 @@
+@model LoginRequestDto
+@{ ViewData["Title"] = "Log in"; }
+<div class="login-wrap">
+    <section class="login-hero">
+        <div class="brand p-0"><span class="brand-mark">+</span><span><strong>ABC Healthcare</strong><small>Image Management System</small></span></div>
+        <div>
+            <h1>Medical images, reports and workflow in one place.</h1>
+            <ul>
+                <li>MRI, CT, X-ray and DICOM images per patient</li>
+                <li>Diagnostic reports confirmed by a second doctor</li>
+                <li>Role-based access: everyone sees only what their role allows</li>
+            </ul>
+        </div>
+        <small class="opacity-75">Web client of the IMS Web API</small>
+    </section>
+    <section class="login-form">
+        <div class="login-card">
+            <h2 class="h3 mb-1">Welcome back</h2>
+            <p class="text-muted mb-4">Log in with your IMS account.</p>
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="panel">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" class="form-control form-control-lg" autofocus />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control form-control-lg" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
+            </form>
+            <p class="text-muted small mt-3">Your password is checked by the IMS API, which returns a signed token. What you can see and do depends on your role.</p>
+        </div>
+    </section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

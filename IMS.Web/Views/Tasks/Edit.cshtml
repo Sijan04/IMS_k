@@ -1,0 +1,11 @@
+@model WorkflowTaskDto
+@{ ViewData["Title"] = "Edit task"; }
+<h1>Edit workflow task</h1>
+<p class="text-muted">Created @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"). Setting the status to Completed stamps the completion time.</p>
+<form asp-action="Edit" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_TaskForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-link">Back to list</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
