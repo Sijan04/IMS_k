@@ -11,7 +11,6 @@ public interface IReportService
     Task<PatientHistoryDto?> GetPatientHistoryAsync(int patientId);
 }
 
-// Totals (patients, cost, images by type/disease) and per-patient history reports.
 public class ReportService : IReportService
 {
     private readonly ImsDbContext _db;

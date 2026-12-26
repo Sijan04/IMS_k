@@ -1,4 +1,3 @@
-// AI-generated: written with Claude (Anthropic). Not part of the CI7250 coursework submission.
 using System.Text;
 using FellowOakDicom;
 using FellowOakDicom.Imaging;
@@ -13,15 +12,12 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Enums travel as text ("MRI", "Doctor") so every client can read them.
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// SQL Server: connection string "ImsDb" is stored in user-secrets for development.
 builder.Services.AddDbContext<ImsDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ImsDb")));
 
-// ---- Security: users log in and get a JWT token; [Authorize(Roles=...)] on controllers decides who may do what.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
@@ -41,7 +37,6 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
-// ---- Business services (interface -> implementation). Controllers only know the interfaces.
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
 builder.Services.AddSingleton<IDicomProcessor, DicomProcessor>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -53,7 +48,6 @@ builder.Services.AddScoped<IWorkflowTaskService, WorkflowTaskService>();
 builder.Services.AddScoped<IDiagnosticReportService, DiagnosticReportService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
-// ---- Swagger, with "Authorize" for both the client API key and the user's login token.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -81,13 +75,11 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// fo-dicom: render DICOM pixels into plain BGRA byte arrays (no extra imaging library needed).
 new DicomSetupBuilder()
     .RegisterServices(s => s.AddFellowOakDicom().AddImageManager<RawImageManager>())
     .SkipValidation()
     .Build();
 
-// Apply pending migrations at startup; in Development also create the demo logins.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ImsDbContext>();
@@ -99,7 +91,6 @@ using (var scope = app.Services.CreateScope())
 app.UseSwagger();
 app.UseSwaggerUI(c => c.DocumentTitle = "IMS API");
 
-// Request pipeline: client key -> user token -> roles.
 app.UseMiddleware<ApiKeyMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();

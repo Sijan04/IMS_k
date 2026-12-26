@@ -1,7 +1,5 @@
 namespace IMS.Api.Security;
 
-// Privacy: every request to /api must carry a known client key in the "X-Api-Key" header.
-// Each client (web app, console app, ...) gets its own key, configured under "ApiKeys".
 public class ApiKeyMiddleware
 {
     public const string HeaderName = "X-Api-Key";
@@ -13,7 +11,7 @@ public class ApiKeyMiddleware
     {
         if (!context.Request.Path.StartsWithSegments("/api"))
         {
-            await _next(context);   // Swagger UI and health check are open
+            await _next(context);
             return;
         }
 

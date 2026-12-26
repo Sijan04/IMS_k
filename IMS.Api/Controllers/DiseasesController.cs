@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Api.Controllers;
 
-// The fixed disease list used to classify images.
 [Route("api/diseases")]
 public class DiseasesController : ImsControllerBase
 {

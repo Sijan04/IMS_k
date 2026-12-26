@@ -13,7 +13,6 @@ public class TasksController : ImsControllerBase
     private readonly IWorkflowTaskService _tasks;
     public TasksController(IWorkflowTaskService tasks) => _tasks = tasks;
 
-    // GET api/tasks?patientId=1&staffId=2&state=Pending
     [HttpGet]
     public Task<List<WorkflowTaskDto>> Search(int? patientId, int? staffId, TaskState? state) =>
         _tasks.SearchAsync(patientId, staffId, state);

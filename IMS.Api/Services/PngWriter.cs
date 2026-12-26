@@ -1,15 +1,11 @@
-// AI-generated: written with Claude (Anthropic). Not part of the CI7250 coursework submission.
 using System.IO.Compression;
 
 namespace IMS.Api.Services;
 
-// Tiny PNG encoder (no third-party imaging library needed, so no extra security advisories).
-// Takes 32-bit BGRA pixels, as produced by fo-dicom's RawImage, and writes an 8-bit RGB PNG.
 public static class PngWriter
 {
     public static byte[] FromBgra(byte[] bgra, int width, int height)
     {
-        // Raw scanlines: one filter byte (0 = none) + RGB per pixel.
         var raw = new byte[height * (1 + width * 3)];
         var r = 0;
         for (var y = 0; y < height; y++)
@@ -19,9 +15,9 @@ public static class PngWriter
             for (var x = 0; x < width; x++)
             {
                 var p = row + x * 4;
-                raw[r++] = bgra[p + 2]; // R
-                raw[r++] = bgra[p + 1]; // G
-                raw[r++] = bgra[p];     // B
+                raw[r++] = bgra[p + 2];
+                raw[r++] = bgra[p + 1];
+                raw[r++] = bgra[p];
             }
         }
 
@@ -30,12 +26,12 @@ public static class PngWriter
             z.Write(raw);
 
         using var png = new MemoryStream();
-        png.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });   // signature
+        png.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
         var header = new byte[13];
         WriteInt(header, 0, width);
         WriteInt(header, 4, height);
-        header[8] = 8;   // bit depth
-        header[9] = 2;   // colour type: RGB
+        header[8] = 8;
+        header[9] = 2;
         WriteChunk(png, "IHDR", header);
         WriteChunk(png, "IDAT", compressed.ToArray());
         WriteChunk(png, "IEND", Array.Empty<byte>());

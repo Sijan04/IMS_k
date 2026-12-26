@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IMS.Web.Controllers;
 
-// The disease list: everyone on staff can view it, administrators can add/remove entries.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class DiseasesController : Controller
 {

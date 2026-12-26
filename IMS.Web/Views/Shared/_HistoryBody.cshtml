@@ -1,5 +1,4 @@
 @model PatientHistoryDto
-@* Shared by the staff history page and the patient's own "My record" page. *@
 @{ var imageAction = ViewData["ImageAction"] as string ?? "staff"; }
 
 <partial name="_PatientInfo" model="Model.Patient" />

@@ -2,8 +2,6 @@ namespace IMS.Api.Services;
 
 public enum ResultKind { Ok, NotFound, Invalid, Forbidden }
 
-// Outcome of a service call, so controllers can turn it into 200 / 404 / 400 / 403
-// without the service knowing anything about HTTP.
 public class ServiceResult<T>
 {
     public ResultKind Kind { get; private init; }

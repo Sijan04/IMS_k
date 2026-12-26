@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// One entry of the fixed disease list used to classify images.
 public class DiseaseDto
 {
     public int Id { get; set; }

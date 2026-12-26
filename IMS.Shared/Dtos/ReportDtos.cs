@@ -1,6 +1,5 @@
 namespace IMS.Shared.Dtos;
 
-// System-wide totals for the dashboard.
 public class SummaryReportDto
 {
     public int TotalPatients { get; set; }
@@ -24,7 +23,6 @@ public class PatientCostDto
     public decimal TotalCost { get; set; }
 }
 
-// Full history of one patient: details, images and workflow tasks.
 public class PatientHistoryDto
 {
     public PatientDto Patient { get; set; } = new();

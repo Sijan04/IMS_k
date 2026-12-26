@@ -2,8 +2,6 @@ using System.Net.Http.Headers;
 
 namespace IMS.Web.Services;
 
-// Adds the logged-in user's API token ("Authorization: Bearer ...") to every call ImsApiClient makes.
-// The token is kept inside the user's encrypted login cookie, so the browser never sees it.
 public class BearerTokenHandler : DelegatingHandler
 {
     public const string TokenClaim = "access_token";

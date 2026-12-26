@@ -3,7 +3,6 @@ using IMS.Shared;
 
 namespace IMS.Api.Models;
 
-// Diagnosis for a patient (optionally about one image). Draft -> Confirmed.
 public class DiagnosticReport
 {
     public int Id { get; set; }

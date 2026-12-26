@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// A diagnostic report written by a radiologist/doctor and confirmed by a doctor.
 public class DiagnosticReportDto
 {
     [Display(Name = "Report ID")]
@@ -37,7 +36,6 @@ public class DiagnosticReportDto
     public DateTime? ConfirmedAt { get; set; }
 }
 
-// Fields a clinician fills in to create or edit a draft report.
 public class DiagnosticReportEditDto
 {
     [Required, Display(Name = "Patient ID")]

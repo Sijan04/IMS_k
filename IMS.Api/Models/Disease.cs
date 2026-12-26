@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Api.Models;
 
-// Fixed list of diseases used to classify images (seeded; admins can add more).
 public class Disease
 {
     public int Id { get; set; }

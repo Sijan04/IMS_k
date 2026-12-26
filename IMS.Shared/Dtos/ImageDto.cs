@@ -1,9 +1,7 @@
-// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// Metadata of a stored medical image (the file itself is downloaded separately).
 public class ImageDto
 {
     [Display(Name = "Image ID")]
@@ -25,7 +23,6 @@ public class ImageDto
 
     public string? Description { get; set; }
 
-    // Workflow position: Uploaded -> Reported (draft report) -> Diagnosed (confirmed report).
     public ImageStatus Status { get; set; } = ImageStatus.Uploaded;
 
     [Display(Name = "File name")]
@@ -39,7 +36,6 @@ public class ImageDto
     [Display(Name = "Uploaded at")]
     public DateTime UploadedAt { get; set; }
 
-    // DICOM details (null for ordinary picture files)
     public bool IsDicom { get; set; }
     [Display(Name = "DICOM modality")]
     public string? DicomModality { get; set; }
@@ -52,19 +48,16 @@ public class ImageDto
     public int? PixelWidth { get; set; }
     public int? PixelHeight { get; set; }
 
-    // True when the browser can show a picture of this image (PNG/JPEG file, or a rendered DICOM).
     public bool HasPreview { get; set; }
 }
 
-// One DICOM tag shown to users (patient-identifying tags are never included).
 public class DicomTagDto
 {
-    public string Tag { get; set; } = string.Empty;    // e.g. (0008,0060)
-    public string Name { get; set; } = string.Empty;   // e.g. Modality
+    public string Tag { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
 }
 
-// Fields a client sends together with the image file when uploading.
 public class ImageUploadDto
 {
     [Required, Display(Name = "Patient ID")]

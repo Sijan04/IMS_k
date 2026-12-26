@@ -1,6 +1,5 @@
 namespace IMS.Shared;
 
-// Imaging modality of a medical image.
 public enum ImageType
 {
     XRay = 1,
@@ -9,7 +8,6 @@ public enum ImageType
     Ultrasound = 4
 }
 
-// Job role of a member of medical staff.
 public enum StaffRole
 {
     Doctor = 1,
@@ -19,7 +17,6 @@ public enum StaffRole
     Administrator = 5
 }
 
-// Progress of a workflow task.
 public enum TaskState
 {
     Pending = 1,
@@ -27,14 +24,12 @@ public enum TaskState
     Completed = 3
 }
 
-// Life-cycle of a diagnostic report: a radiologist/doctor writes a draft, a doctor confirms it.
 public enum ReportStatus
 {
     Draft = 1,
     Confirmed = 2
 }
 
-// Where an image is in the workflow "upload -> report -> confirmed diagnosis".
 public enum ImageStatus
 {
     Uploaded = 1,
@@ -42,7 +37,6 @@ public enum ImageStatus
     Diagnosed = 3
 }
 
-// Role names used for login and permissions (same text as StaffRole, plus Patient).
 public static class AppRoles
 {
     public const string Administrator = nameof(StaffRole.Administrator);
@@ -52,7 +46,6 @@ public static class AppRoles
     public const string Technician = nameof(StaffRole.Technician);
     public const string Patient = "Patient";
 
-    // Handy groups for [Authorize(Roles = ...)]
     public const string AllStaff = "Administrator,Doctor,Radiologist,Nurse,Technician";
     public const string Clinicians = "Doctor,Radiologist";
 }

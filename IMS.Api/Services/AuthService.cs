@@ -18,7 +18,6 @@ public interface IAuthService
     Task<bool> UsernameExistsAsync(string username);
 }
 
-// Logins: checks hashed passwords and issues signed JWT tokens that carry the user's role.
 public class AuthService : IAuthService
 {
     private readonly ImsDbContext _db;
@@ -75,7 +74,6 @@ public class AuthService : IAuthService
         };
     }
 
-    // Returns an error message, or null when the account was created.
     public async Task<string?> CreateAccountAsync(string username, string password, string role, int? staffId, int? patientId)
     {
         username = username.Trim();

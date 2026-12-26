@@ -1,5 +1,3 @@
-// IMS.ConsoleClient: a second, independent client of IMS.Api.
-// It shows that any program (not only the web site) can use the same service over HTTP.
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -19,7 +17,6 @@ http.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
 Console.WriteLine("ABC Healthcare IMS - console client");
 Console.WriteLine($"API: {baseUrl}");
 
-// ---- Log in: the API checks the password and returns a token that carries our role.
 LoginResponseDto? me = null;
 while (me is null)
 {
@@ -43,7 +40,6 @@ Console.WriteLine($"Logged in as {me.DisplayName} ({me.Role}).");
 
 if (me.Role == "Patient")
 {
-    // A patient can only see their own record.
     await ShowMyHistory();
     return;
 }
@@ -153,7 +149,6 @@ async Task ListDraftReports()
     Console.WriteLine($"Waiting for confirmation: {list.Count}");
 }
 
-// Reads a password without showing it on screen.
 static string ReadPassword()
 {
     if (Console.IsInputRedirected) return Console.ReadLine() ?? "";

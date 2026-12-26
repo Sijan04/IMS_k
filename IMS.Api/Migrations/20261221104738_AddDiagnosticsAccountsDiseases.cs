@@ -146,7 +146,6 @@ namespace IMS.Api.Migrations
                     { 8, null, "Other / undiagnosed" }
                 });
 
-            // Data step: move existing free-text diseases onto the new list, then drop the old text column.
             migrationBuilder.Sql(@"
                 INSERT INTO Diseases (Name)
                 SELECT DISTINCT LTRIM(RTRIM(Disease)) FROM Images

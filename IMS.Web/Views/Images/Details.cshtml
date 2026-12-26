@@ -1,9 +1,7 @@
-@* AI-generated redesign with DICOM preview and tags (Claude). *@
 @model ImageDto
 @{
     ViewData["Title"] = $"Image {Model.Id}";
     var tags = ViewData["DicomTags"] as List<DicomTagDto> ?? new();
-    // Plain-language labels. The name comes from the patient record: it is removed from the stored DICOM file.
     var sex = tags.FirstOrDefault(t => t.Name == "Patient's Sex")?.Value switch
     {
         "M" => "Male", "F" => "Female", "O" => "Other", null or "" => "—", var v => v

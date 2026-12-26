@@ -1,4 +1,3 @@
-// AI-generated change (Claude, Anthropic): clear message when linked records block a delete. Not part of the CI7250 submission.
 using IMS.Shared;
 using IMS.Shared.Dtos;
 using Microsoft.AspNetCore.Authorization;
@@ -78,7 +77,6 @@ public class PatientsController : Controller
         }
         catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
-            // Linked records block the delete: show the API's explanation on the delete page.
             TempData["Error"] = ex.Message;
             return RedirectToAction(nameof(Delete), new { id });
         }

@@ -7,8 +7,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace IMS.Web.Controllers;
 
-// Diagnostic reports: write a draft (Radiologist/Doctor), confirm it (a different Doctor).
-// The rules themselves are enforced by the API; this controller only shows pages.
 [Authorize(Roles = AppRoles.AllStaff)]
 public class DiagnosticsController : Controller
 {
@@ -89,7 +87,6 @@ public class DiagnosticsController : Controller
         return View(report);
     }
 
-    // POST /Diagnostics/Confirm/5
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Roles = AppRoles.Doctor)]
     public async Task<IActionResult> Confirm(int id)

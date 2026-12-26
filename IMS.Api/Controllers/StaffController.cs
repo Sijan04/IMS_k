@@ -20,7 +20,6 @@ public class StaffController : ImsControllerBase
     public async Task<ActionResult<StaffDto>> Get(int id) =>
         await _staff.GetByIdAsync(id) is { } s ? s : NotFound();
 
-    // POST api/staff  (optionally with Username/Password: the login gets the staff member's role)
     [HttpPost]
     [Authorize(Roles = AppRoles.Administrator)]
     public async Task<ActionResult<StaffDto>> Create(StaffDto dto)

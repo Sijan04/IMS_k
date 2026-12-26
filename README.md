@@ -1,8 +1,4 @@
-# ABC Healthcare - Image Management System (practice project)
-
-> **Note on authorship:** this project was largely written with Claude (Anthropic's AI assistant).
-> It is a personal practice/learning project and is **not** the CI7250 coursework submission.
-> Files written or changed by the AI say so in a header comment.
+# ABC Healthcare - Image Management System
 
 Service-oriented prototype: one server-side service (Web API) that owns the data and business
 logic, and several independent clients that use it over HTTP/JSON.

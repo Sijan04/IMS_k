@@ -4,7 +4,6 @@ using IMS.Shared;
 
 namespace IMS.Api.Models;
 
-// A time-stamped, costed step in a patient's workflow.
 public class WorkflowTask
 {
     public int Id { get; set; }

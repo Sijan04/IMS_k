@@ -14,7 +14,6 @@ public interface IStaffService
     Task<(bool Found, string? Error)> DeleteAsync(int id);
 }
 
-// Medical staff accounts.
 public class StaffService : IStaffService
 {
     private readonly ImsDbContext _db;
@@ -42,7 +41,6 @@ public class StaffService : IStaffService
         return staff is null ? null : WithLogin(staff.ToDto(), await LoginsAsync(new[] { id }));
     }
 
-    // Creates the staff member and, if a username was given, their login (role = staff role).
     public async Task<(StaffDto? Staff, string? Error)> CreateAsync(StaffDto dto)
     {
         var wantsLogin = !string.IsNullOrWhiteSpace(dto.Username);
@@ -80,7 +78,6 @@ public class StaffService : IStaffService
         var existing = await _db.Staff.FindAsync(id);
         if (existing is null) return false;
         Copy(dto, existing);
-        // Keep the login's role in step with the staff role.
         await _db.Accounts.Where(a => a.StaffId == id)
             .ExecuteUpdateAsync(s => s.SetProperty(a => a.Role, existing.Role.ToString()));
         await _db.SaveChangesAsync();
@@ -93,7 +90,7 @@ public class StaffService : IStaffService
         if (existing is null) return (false, null);
         if (await _db.DiagnosticReports.AnyAsync(r => r.AuthorStaffId == id || r.ConfirmedByStaffId == id))
             return (true, "This staff member has signed diagnostic reports, which are part of the medical record, so the account cannot be deleted.");
-        _db.Staff.Remove(existing);   // their tasks stay, unassigned (SetNull); their login is removed (cascade)
+        _db.Staff.Remove(existing);
         await _db.SaveChangesAsync();
         return (true, null);
     }

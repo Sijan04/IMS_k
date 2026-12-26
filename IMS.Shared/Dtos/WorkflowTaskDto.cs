@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// A time-stamped, costed step in a patient's workflow (e.g. "MRI scan", "Radiologist review").
 public class WorkflowTaskDto
 {
     [Display(Name = "Task ID")]

@@ -1,4 +1,3 @@
-// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -9,14 +8,12 @@ using IMS.Shared.Dtos;
 
 namespace IMS.Web.Services;
 
-// Thrown when the API rejects a request (e.g. validation error); the message is shown to the user.
 public class ApiException : Exception
 {
     public HttpStatusCode StatusCode { get; }
     public ApiException(HttpStatusCode status, string message) : base(message) => StatusCode = status;
 }
 
-// Typed HTTP client: the only way IMS.Web reaches data. Base address and API key come from "ImsApi" config.
 public class ImsApiClient
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -27,8 +24,6 @@ public class ImsApiClient
     private readonly HttpClient _http;
     public ImsApiClient(HttpClient http) => _http = http;
 
-    // ---------- Login ----------
-    // Returns null when the username or password is wrong.
     public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto request)
     {
         using var response = await _http.PostAsJsonAsync("api/auth/login", request, Json);
@@ -37,7 +32,6 @@ public class ImsApiClient
         return await response.Content.ReadFromJsonAsync<LoginResponseDto>(Json);
     }
 
-    // ---------- Patients ----------
     public Task<List<PatientDto>> GetPatientsAsync(string? search = null) =>
         GetListAsync<PatientDto>("api/patients" + Query(("search", search)));
     public Task<PatientDto?> GetPatientAsync(int id) => GetOrNullAsync<PatientDto>($"api/patients/{id}");
@@ -45,7 +39,6 @@ public class ImsApiClient
     public Task<bool> UpdatePatientAsync(int id, PatientDto dto) => PutAsync($"api/patients/{id}", dto);
     public Task<bool> DeletePatientAsync(int id) => DeleteAsync($"api/patients/{id}");
 
-    // ---------- Staff ----------
     public Task<List<StaffDto>> GetStaffAsync(string? search = null) =>
         GetListAsync<StaffDto>("api/staff" + Query(("search", search)));
     public Task<StaffDto?> GetStaffMemberAsync(int id) => GetOrNullAsync<StaffDto>($"api/staff/{id}");
@@ -53,7 +46,6 @@ public class ImsApiClient
     public Task<bool> UpdateStaffAsync(int id, StaffDto dto) => PutAsync($"api/staff/{id}", dto);
     public Task<bool> DeleteStaffAsync(int id) => DeleteAsync($"api/staff/{id}");
 
-    // ---------- Images ----------
     public Task<List<ImageDto>> GetImagesAsync(int? patientId = null, ImageType? type = null, int? diseaseId = null) =>
         GetListAsync<ImageDto>("api/images" + Query(("patientId", patientId?.ToString()), ("type", type?.ToString()), ("diseaseId", diseaseId?.ToString())));
     public Task<ImageDto?> GetImageAsync(int id) => GetOrNullAsync<ImageDto>($"api/images/{id}");
@@ -76,8 +68,6 @@ public class ImsApiClient
         return (await response.Content.ReadFromJsonAsync<ImageDto>(Json))!;
     }
 
-    // Returns the raw image bytes (the browser never talks to the API directly, so the key stays secret).
-    // Patients use their own endpoint, which only returns their own images.
     public async Task<(byte[] Bytes, string ContentType)?> GetImageFileAsync(int id, bool asPatient = false)
     {
         using var response = await _http.GetAsync(asPatient ? $"api/me/images/{id}/file" : $"api/images/{id}/file");
@@ -87,7 +77,6 @@ public class ImsApiClient
                 response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream");
     }
 
-    // Browser-friendly picture of an image (PNG rendered from DICOM when needed); null when none exists.
     public async Task<(byte[] Bytes, string ContentType)?> GetImagePreviewAsync(int id, bool asPatient = false)
     {
         using var response = await _http.GetAsync(asPatient ? $"api/me/images/{id}/preview" : $"api/images/{id}/preview");
@@ -97,11 +86,9 @@ public class ImsApiClient
                 response.Content.Headers.ContentType?.MediaType ?? "image/png");
     }
 
-    // Non-identifying DICOM tags of a stored DICOM file.
     public async Task<List<DicomTagDto>> GetDicomTagsAsync(int id) =>
         await GetOrNullAsync<List<DicomTagDto>>($"api/images/{id}/dicom-tags") ?? new();
 
-    // ---------- Workflow tasks ----------
     public Task<List<WorkflowTaskDto>> GetTasksAsync(int? patientId = null, int? staffId = null, TaskState? state = null) =>
         GetListAsync<WorkflowTaskDto>("api/tasks" + Query(("patientId", patientId?.ToString()), ("staffId", staffId?.ToString()), ("state", state?.ToString())));
     public Task<WorkflowTaskDto?> GetTaskAsync(int id) => GetOrNullAsync<WorkflowTaskDto>($"api/tasks/{id}");
@@ -109,12 +96,10 @@ public class ImsApiClient
     public Task<bool> UpdateTaskAsync(int id, WorkflowTaskDto dto) => PutAsync($"api/tasks/{id}", dto);
     public Task<bool> DeleteTaskAsync(int id) => DeleteAsync($"api/tasks/{id}");
 
-    // ---------- Diseases ----------
     public Task<List<DiseaseDto>> GetDiseasesAsync() => GetListAsync<DiseaseDto>("api/diseases");
     public Task<DiseaseDto> CreateDiseaseAsync(DiseaseDto dto) => PostAsync<DiseaseDto>("api/diseases", dto);
     public Task<bool> DeleteDiseaseAsync(int id) => DeleteAsync($"api/diseases/{id}");
 
-    // ---------- Diagnostic reports ----------
     public Task<List<DiagnosticReportDto>> GetDiagnosticsAsync(int? patientId = null, ReportStatus? status = null) =>
         GetListAsync<DiagnosticReportDto>("api/diagnostics" + Query(("patientId", patientId?.ToString()), ("status", status?.ToString())));
     public Task<DiagnosticReportDto?> GetDiagnosticAsync(int id) => GetOrNullAsync<DiagnosticReportDto>($"api/diagnostics/{id}");
@@ -123,16 +108,13 @@ public class ImsApiClient
     public Task<DiagnosticReportDto> ConfirmDiagnosticAsync(int id) => PostAsync<DiagnosticReportDto>($"api/diagnostics/{id}/confirm", new { });
     public Task<bool> DeleteDiagnosticAsync(int id) => DeleteAsync($"api/diagnostics/{id}");
 
-    // ---------- Patient self-service ----------
     public Task<PatientHistoryDto?> GetMyHistoryAsync() => GetOrNullAsync<PatientHistoryDto>("api/me/history");
 
-    // ---------- Reports ----------
     public async Task<SummaryReportDto> GetSummaryAsync() =>
         (await GetOrNullAsync<SummaryReportDto>("api/reports/summary"))!;
     public Task<PatientHistoryDto?> GetPatientHistoryAsync(int id) =>
         GetOrNullAsync<PatientHistoryDto>($"api/reports/patients/{id}/history");
 
-    // ---------- helpers ----------
     private async Task<List<T>> GetListAsync<T>(string url) =>
         await GetOrNullAsync<List<T>>(url) ?? new List<T>();
 

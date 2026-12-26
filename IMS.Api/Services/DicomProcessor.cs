@@ -1,4 +1,3 @@
-// AI-generated: written with Claude (Anthropic). Not part of the CI7250 coursework submission.
 using FellowOakDicom;
 using FellowOakDicom.Imaging;
 using IMS.Shared;
@@ -6,19 +5,18 @@ using IMS.Shared.Dtos;
 
 namespace IMS.Api.Services;
 
-// What we learned from an uploaded DICOM file.
 public class DicomResult
 {
-    public string? Error { get; set; }                  // set when the file is not valid DICOM
+    public string? Error { get; set; }
     public string? Modality { get; set; }
-    public ImageType? ImageType { get; set; }           // null when the modality is not MRI/CT/X-ray/US
+    public ImageType? ImageType { get; set; }
     public string? BodyPart { get; set; }
     public string? StudyDescription { get; set; }
     public DateTime? StudyDate { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
     public byte[] DeidentifiedFile { get; set; } = Array.Empty<byte>();
-    public byte[]? PreviewPng { get; set; }             // null when the pixels could not be rendered
+    public byte[]? PreviewPng { get; set; }
     public int RemovedIdentifiers { get; set; }
 }
 
@@ -29,15 +27,8 @@ public interface IDicomProcessor
     Task<List<DicomTagDto>> ReadTagsAsync(Stream storedFile);
 }
 
-// DICOM handling with fo-dicom:
-//  1. opens the file (rejects anything that is not valid DICOM),
-//  2. reads Modality (0008,0060) to classify the image as MRI / CT / X-ray / Ultrasound,
-//  3. removes patient-identifying tags before the file is stored (privacy) and puts the IMS
-//     patient ID in their place, so the file can still be matched to its patient,
-//  4. renders the pixels to a PNG preview the browser can show.
 public class DicomProcessor : IDicomProcessor
 {
-    // Tags that identify a person. They are removed from every stored DICOM file.
     private static readonly DicomTag[] IdentifyingTags =
     {
         DicomTag.PatientName, DicomTag.PatientBirthDate, DicomTag.PatientBirthTime,
@@ -49,7 +40,6 @@ public class DicomProcessor : IDicomProcessor
         DicomTag.AccessionNumber, DicomTag.StationName, DicomTag.DeviceSerialNumber
     };
 
-    // Non-identifying tags shown on the image page.
     private static readonly DicomTag[] DisplayTags =
     {
         DicomTag.Modality, DicomTag.BodyPartExamined, DicomTag.StudyDescription, DicomTag.SeriesDescription,
@@ -73,7 +63,7 @@ public class DicomProcessor : IDicomProcessor
             buffer.Position = 0;
             file = await DicomFile.OpenAsync(buffer, FileReadOption.ReadAll);
         }
-        catch (Exception)   // any read failure means the upload is not usable DICOM
+        catch (Exception)
         {
             return new DicomResult { Error = "This file is not a valid DICOM file." };
         }
@@ -94,7 +84,6 @@ public class DicomProcessor : IDicomProcessor
             Height = ds.GetSingleValueOrDefault<int?>(DicomTag.Rows, null)
         };
 
-        // ---- Privacy: strip identifying tags, keep only the IMS patient ID.
         foreach (var tag in IdentifyingTags)
         {
             if (ds.Contains(tag))
@@ -113,8 +102,6 @@ public class DicomProcessor : IDicomProcessor
             result.DeidentifiedFile = output.ToArray();
         }
 
-        // ---- Preview: render the first frame to PNG. Compressed files (e.g. JPEG 2000) need extra
-        //      codecs that are not installed, so for those the preview is simply skipped.
         try
         {
             var image = new DicomImage(ds).RenderImage();
@@ -146,7 +133,6 @@ public class DicomProcessor : IDicomProcessor
         return list;
     }
 
-    // DICOM modality codes -> our image types.
     public static ImageType? MapModality(string? modality) => modality switch
     {
         "MR" => IMS.Shared.ImageType.MRI,

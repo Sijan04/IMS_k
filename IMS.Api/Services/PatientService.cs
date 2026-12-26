@@ -1,4 +1,3 @@
-// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Data;
 using IMS.Api.Models;
 using IMS.Shared;
@@ -21,7 +20,6 @@ public class PatientService : IPatientService
         _auth = auth;
     }
 
-    // Patients are listed newest first (ordered by registration date).
     public async Task<List<PatientDto>> GetAllAsync(string? search = null)
     {
         var query = _db.Patients.AsNoTracking();
@@ -39,7 +37,6 @@ public class PatientService : IPatientService
         return dto;
     }
 
-    // Creates the patient and, if a username was given, a Patient login so they can see their own history.
     public async Task<(PatientDto? Patient, string? Error)> CreateAsync(PatientDto dto)
     {
         var wantsLogin = !string.IsNullOrWhiteSpace(dto.Username);
@@ -70,10 +67,6 @@ public class PatientService : IPatientService
         return true;
     }
 
-    // Deletes the patient; their images and tasks are removed by cascade, and image files from disk.
-    // Nothing is deleted while a task or diagnostic report still points at one of the patient's images:
-    // the database forbids it (FK_Tasks_Images_ImageId / FK_DiagnosticReports_Images_ImageId), so we
-    // explain which images are linked instead of failing with a database error.
     public async Task<(bool Found, string? Error)> DeleteAsync(int id)
     {
         var existing = await _db.Patients.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id);

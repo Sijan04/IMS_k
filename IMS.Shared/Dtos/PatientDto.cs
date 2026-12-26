@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// Patient data exchanged between the API and its clients.
 public class PatientDto
 {
     [Display(Name = "Patient ID")]
@@ -31,7 +30,6 @@ public class PatientDto
     [Display(Name = "Registered on")]
     public DateTime CreatedAt { get; set; }
 
-    // Optional login for this patient. Only used when creating; the password is never sent back.
     [StringLength(50)]
     [Display(Name = "Login username (optional)")]
     public string? Username { get; set; }

@@ -15,7 +15,6 @@ public interface IWorkflowTaskService
     Task<bool> DeleteAsync(int id);
 }
 
-// Workflow tasks: each is time-stamped when created/completed and carries a cost.
 public class WorkflowTaskService : IWorkflowTaskService
 {
     private readonly ImsDbContext _db;
@@ -89,7 +88,6 @@ public class WorkflowTaskService : IWorkflowTaskService
         to.Notes = from.Notes;
         to.Cost = from.Cost;
 
-        // Time-stamp completion automatically.
         if (from.State == TaskState.Completed && to.State != TaskState.Completed)
             to.CompletedAt = DateTime.UtcNow;
         else if (from.State != TaskState.Completed)

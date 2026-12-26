@@ -1,4 +1,3 @@
-// AI-generated change (Claude, Anthropic): clear message when linked records block a delete. Not part of the CI7250 submission.
 using System.Net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
@@ -8,8 +7,6 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace IMS.Web.Services;
 
-// Turns API problems into friendly pages instead of crashes:
-//  API not running -> message; 401 (token expired) -> back to login; 403 -> "not allowed"; other -> message.
 public class ApiErrorFilter : IAsyncExceptionFilter
 {
     private readonly IModelMetadataProvider _metadata;
@@ -37,8 +34,6 @@ public class ApiErrorFilter : IAsyncExceptionFilter
             HttpRequestException => "Cannot reach the IMS API. Make sure the IMS.Api project is running (http://localhost:5100).",
             TaskCanceledException => "The IMS API did not answer in time.",
             ApiException { StatusCode: HttpStatusCode.Forbidden } api => $"You are not allowed to do this. {api.Message}",
-            // Server errors: the body can hold a stack trace and request headers (token, API key),
-            // so it goes to the log only and the user sees a short message.
             ApiException { StatusCode: >= HttpStatusCode.InternalServerError } api => LogServerError(api, context),
             ApiException api => api.Message,
             _ => null

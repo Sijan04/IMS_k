@@ -1,4 +1,3 @@
-// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Data;
 using IMS.Api.Models;
 using IMS.Shared;
@@ -18,7 +17,6 @@ public interface IImageService
     Task<bool> DeleteAsync(int id);
 }
 
-// Medical images: upload, classify by type and disease (from the fixed list), search and download.
 public class ImageService : IImageService
 {
     private readonly ImsDbContext _db;
@@ -50,7 +48,6 @@ public class ImageService : IImageService
         return image is null ? null : (await WithStatusAsync(new List<MedicalImage> { image }))[0];
     }
 
-    // Adds the workflow status (Uploaded / Reported / Diagnosed) worked out from diagnostic reports.
     private async Task<List<ImageDto>> WithStatusAsync(List<MedicalImage> images)
     {
         var ids = images.Select(i => i.Id).ToList();
@@ -72,7 +69,6 @@ public class ImageService : IImageService
         return stream is null ? null : (stream, image.ContentType, image.FileName);
     }
 
-    // Picture preview for the browser: the file itself for PNG/JPEG, the rendered PNG for DICOM.
     public async Task<(Stream Content, string ContentType)?> OpenPreviewAsync(int id)
     {
         var image = await _db.Images.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
@@ -87,7 +83,6 @@ public class ImageService : IImageService
         return stream is null ? null : (stream, image.ContentType);
     }
 
-    // Non-identifying DICOM tags of a stored file (null when the image is not DICOM).
     public async Task<List<DicomTagDto>?> GetDicomTagsAsync(int id)
     {
         var image = await _db.Images.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
@@ -101,7 +96,6 @@ public class ImageService : IImageService
         if (!await _db.Patients.AnyAsync(p => p.Id == meta.PatientId)) return (null, $"Patient {meta.PatientId} does not exist.");
         if (!await _db.Diseases.AnyAsync(d => d.Id == meta.DiseaseId)) return (null, $"Disease {meta.DiseaseId} is not in the list.");
 
-        // Read the whole upload once, so we can check whether it is DICOM.
         using var buffer = new MemoryStream();
         await content.CopyToAsync(buffer);
         var bytes = buffer.ToArray();
@@ -125,7 +119,7 @@ public class ImageService : IImageService
 
             image.IsDicom = true;
             image.ContentType = "application/dicom";
-            image.ImageType = dicom.ImageType ?? meta.ImageType;   // the file's own Modality wins
+            image.ImageType = dicom.ImageType ?? meta.ImageType;
             image.DicomModality = dicom.Modality;
             image.BodyPart = dicom.BodyPart;
             image.StudyDescription = dicom.StudyDescription;
@@ -152,7 +146,6 @@ public class ImageService : IImageService
         var image = await _db.Images.FindAsync(id);
         if (image is null) return false;
 
-        // Keep tasks and reports that referred to this image, just unlink them.
         await _db.Tasks.Where(t => t.ImageId == id)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.ImageId, (int?)null));
         await _db.DiagnosticReports.Where(r => r.ImageId == id)

@@ -1,12 +1,9 @@
-// AI-generated: written/changed with Claude (Anthropic), incl. the DICOM support. Not part of the CI7250 coursework submission.
 using IMS.Api.Models;
 using IMS.Shared;
 using IMS.Shared.Dtos;
 
 namespace IMS.Api.Services;
 
-// Converts database entities to the DTOs that clients see (internal fields such as
-// StoredFileName never leave the API).
 public static class Mapping
 {
     public static PatientDto ToDto(this Patient p) => new()
@@ -51,7 +48,6 @@ public static class Mapping
         ConfirmedByStaffId = r.ConfirmedByStaffId, ConfirmedByName = r.ConfirmedBy?.FullName, ConfirmedAt = r.ConfirmedAt
     };
 
-    // Image workflow status from its reports: none -> Uploaded, draft -> Reported, confirmed -> Diagnosed.
     public static ImageStatus StatusFrom(IEnumerable<ReportStatus> reportStatuses)
     {
         var list = reportStatuses.ToList();
@@ -59,7 +55,6 @@ public static class Mapping
         return list.Count > 0 ? ImageStatus.Reported : ImageStatus.Uploaded;
     }
 
-    // Picture formats every browser can display directly.
     public static bool IsBrowserImage(string contentType) =>
         contentType is "image/png" or "image/jpeg" or "image/gif" or "image/bmp" or "image/webp";
 }

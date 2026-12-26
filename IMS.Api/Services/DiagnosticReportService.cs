@@ -17,11 +17,6 @@ public interface IDiagnosticReportService
     Task<ServiceResult<bool>> DeleteAsync(int id);
 }
 
-// Workflow "image -> diagnosis":
-//  1. a Radiologist or Doctor writes a Draft report (they become the author),
-//  2. the author may edit the draft,
-//  3. a Doctor who is NOT the author confirms it (four-eyes check); the report is then locked
-//     and its conclusion becomes the patient's current diagnosis.
 public class DiagnosticReportService : IDiagnosticReportService
 {
     private readonly ImsDbContext _db;
@@ -106,7 +101,7 @@ public class DiagnosticReportService : IDiagnosticReportService
         report.ConfirmedByStaffId = _user.StaffId;
         report.ConfirmedAt = DateTime.UtcNow;
         report.UpdatedAt = report.ConfirmedAt.Value;
-        report.Patient!.Diagnosis = report.Conclusion;   // confirmed diagnosis goes on the patient record
+        report.Patient!.Diagnosis = report.Conclusion;
         await _db.SaveChangesAsync();
         return ServiceResult<DiagnosticReportDto>.Ok((await GetByIdAsync(id))!);
     }

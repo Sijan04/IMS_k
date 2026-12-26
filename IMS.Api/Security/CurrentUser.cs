@@ -3,7 +3,6 @@ using IMS.Shared;
 
 namespace IMS.Api.Security;
 
-// Who is calling the API right now (read from the JWT token's claims).
 public interface ICurrentUser
 {
     string? Username { get; }

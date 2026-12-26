@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
 
-// Medical staff account exchanged between the API and its clients.
 public class StaffDto
 {
     [Display(Name = "Staff ID")]
@@ -27,7 +26,6 @@ public class StaffDto
     [Display(Name = "Joined on")]
     public DateTime CreatedAt { get; set; }
 
-    // Optional login for this staff member. Only used when creating; the password is never sent back.
     [StringLength(50)]
     [Display(Name = "Login username (optional)")]
     public string? Username { get; set; }

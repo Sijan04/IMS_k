@@ -5,12 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IMS.Api.Data;
 
-// Development only: makes sure the demo logins exist so the system can be shown straight away.
-//   admin / Admin@123          Administrator
-//   doctor / Doctor@123        Doctor        (Dr. Imran Ahmed)
-//   doctor2 / Doctor@123       Doctor        (Dr. Sara Khan)   - second doctor to confirm reports
-//   radiologist / Radio@123    Radiologist   (Dr. Ayesha Rahman)
-//   patient / Patient@123      Patient       (first patient in the list)
 public static class DemoDataSeeder
 {
     public static async Task SeedAsync(ImsDbContext db, IAuthService auth)
@@ -34,7 +28,6 @@ public static class DemoDataSeeder
         }
     }
 
-    // Uses an existing staff member with this name (or creates one) and gives them a login.
     private static async Task EnsureLoginAsync(ImsDbContext db, IAuthService auth, string username, string password, StaffRole role, string fullName)
     {
         if (await auth.UsernameExistsAsync(username)) return;

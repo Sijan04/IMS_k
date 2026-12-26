@@ -12,7 +12,6 @@ public interface IDiseaseService
     Task<(bool Found, string? Error)> DeleteAsync(int id);
 }
 
-// The fixed disease list used to classify images.
 public class DiseaseService : IDiseaseService
 {
     private readonly ImsDbContext _db;

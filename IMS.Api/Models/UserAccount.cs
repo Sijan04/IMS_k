@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Api.Models;
 
-// A login. Linked to either a staff member or a patient (or neither, for the built-in admin).
 public class UserAccount
 {
     public int Id { get; set; }
@@ -11,10 +10,10 @@ public class UserAccount
     public string Username { get; set; } = string.Empty;
 
     [Required, StringLength(200)]
-    public string PasswordHash { get; set; } = string.Empty;   // never the plain password
+    public string PasswordHash { get; set; } = string.Empty;
 
     [Required, StringLength(30)]
-    public string Role { get; set; } = string.Empty;           // see IMS.Shared.AppRoles
+    public string Role { get; set; } = string.Empty;
 
     public int? StaffId { get; set; }
     public Staff? Staff { get; set; }

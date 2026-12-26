@@ -33,7 +33,6 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Keep who the user is, their role and their API token in the (encrypted) login cookie.
         var claims = new List<Claim>
         {
             new(ClaimTypes.Name, result.Username),
