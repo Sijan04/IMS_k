@@ -1,3 +1,4 @@
+// AI-generated change (Claude, Anthropic): clear message when linked records block a delete. Not part of the CI7250 submission.
 using IMS.Api.Services;
 using IMS.Shared.Dtos;
 using IMS.Shared;
@@ -45,6 +46,10 @@ public class PatientsController : ImsControllerBase
     // DELETE api/patients/5
     [HttpDelete("{id:int}")]
     [Authorize(Roles = AppRoles.Administrator)]
-    public async Task<IActionResult> Delete(int id) =>
-        await _patients.DeleteAsync(id) ? NoContent() : NotFound();
+    public async Task<IActionResult> Delete(int id)
+    {
+        var (found, error) = await _patients.DeleteAsync(id);
+        if (!found) return NotFound();
+        return error is null ? NoContent() : Conflict(error);   // 409: linked records must be removed first
+    }
 }

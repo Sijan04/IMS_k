@@ -71,16 +71,40 @@ public class PatientService : IPatientService
     }
 
     // Deletes the patient; their images and tasks are removed by cascade, and image files from disk.
-    public async Task<bool> DeleteAsync(int id)
+    // Nothing is deleted while a task or diagnostic report still points at one of the patient's images:
+    // the database forbids it (FK_Tasks_Images_ImageId / FK_DiagnosticReports_Images_ImageId), so we
+    // explain which images are linked instead of failing with a database error.
+    public async Task<(bool Found, string? Error)> DeleteAsync(int id)
     {
         var existing = await _db.Patients.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id);
-        if (existing is null) return false;
+        if (existing is null) return (false, null);
+
+        var imageIds = existing.Images.Select(i => i.Id).ToList();
+        var taskLinks = await _db.Tasks.Where(t => t.ImageId != null && imageIds.Contains(t.ImageId.Value))
+            .GroupBy(t => t.ImageId!.Value).Select(g => new { ImageId = g.Key, Count = g.Count() }).ToListAsync();
+        var reportLinks = await _db.DiagnosticReports.Where(r => r.ImageId != null && imageIds.Contains(r.ImageId.Value))
+            .GroupBy(r => r.ImageId!.Value).Select(g => new { ImageId = g.Key, Count = g.Count() }).ToListAsync();
+        var blocked = taskLinks.Select(t => t.ImageId).Union(reportLinks.Select(r => r.ImageId)).OrderBy(x => x).ToList();
+        if (blocked.Count > 0)
+        {
+            var parts = blocked.Select(imageId =>
+            {
+                var tasks = taskLinks.FirstOrDefault(t => t.ImageId == imageId)?.Count ?? 0;
+                var reports = reportLinks.FirstOrDefault(r => r.ImageId == imageId)?.Count ?? 0;
+                var links = new List<string>();
+                if (tasks > 0) links.Add($"{tasks} task{(tasks == 1 ? "" : "s")}");
+                if (reports > 0) links.Add($"{reports} diagnostic report{(reports == 1 ? "" : "s")}");
+                return $"image #{imageId} ({string.Join(" and ", links)})";
+            });
+            return (true, $"This patient cannot be deleted yet, because these images are still linked: {string.Join("; ", parts)}. " +
+                          "Delete those images first (deleting an image keeps its tasks and reports, it only unlinks them), then delete the patient.");
+        }
         var files = existing.Images.Select(i => i.StoredFileName)
             .Concat(existing.Images.Where(i => i.PreviewFileName != null).Select(i => i.PreviewFileName!)).ToList();
         _db.Patients.Remove(existing);
         await _db.SaveChangesAsync();
         foreach (var f in files) _storage.Delete(f);
-        return true;
+        return (true, null);
     }
 
     public Task<int> CountAsync() => _db.Patients.CountAsync();

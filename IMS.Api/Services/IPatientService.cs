@@ -1,3 +1,4 @@
+// AI-generated change (Claude, Anthropic): clear message when linked records block a delete. Not part of the CI7250 submission.
 using IMS.Shared.Dtos;
 
 namespace IMS.Api.Services;
@@ -9,6 +10,7 @@ public interface IPatientService
     Task<PatientDto?> GetByIdAsync(int id);
     Task<(PatientDto? Patient, string? Error)> CreateAsync(PatientDto patient);
     Task<bool> UpdateAsync(int id, PatientDto patient);
-    Task<bool> DeleteAsync(int id);
+    // Found = false when the patient does not exist; Error is set when linked records block the delete.
+    Task<(bool Found, string? Error)> DeleteAsync(int id);
     Task<int> CountAsync();
 }

@@ -1,8 +1,10 @@
+@* AI-generated change (Claude). *@
 @model PatientDto
 @{ ViewData["Title"] = "Delete patient"; }
 
 <h1>Delete patient</h1>
-<div class="alert alert-warning">Are you sure you want to delete this patient?</div>
+<partial name="_Message" />
+<div class="alert alert-warning">Are you sure you want to delete this patient? Their images, tasks and diagnostic reports are deleted too.</div>
 <partial name="_PatientInfo" model="Model" />
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="Id" />
