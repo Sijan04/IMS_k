@@ -52,7 +52,6 @@ builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IWorkflowTaskService, WorkflowTaskService>();
 builder.Services.AddScoped<IDiagnosticReportService, DiagnosticReportService>();
 builder.Services.AddScoped<IReportService, ReportService>();
-builder.Services.AddScoped<IAuditService, AuditService>();
 
 // ---- Swagger, with "Authorize" for both the client API key and the user's login token.
 builder.Services.AddEndpointsApiExplorer();
@@ -100,8 +99,7 @@ using (var scope = app.Services.CreateScope())
 app.UseSwagger();
 app.UseSwaggerUI(c => c.DocumentTitle = "IMS API");
 
-// Request pipeline: audit (outermost, so it also records rejected calls) -> client key -> user token -> roles.
-app.UseMiddleware<AuditMiddleware>();
+// Request pipeline: client key -> user token -> roles.
 app.UseMiddleware<ApiKeyMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -40,10 +40,6 @@
                 <div class="side-label">Administration</div>
                 <a class="@Active("Staff")" asp-controller="Staff" asp-action="Index"><i>◎</i> Staff</a>
                 <a class="@Active("Diseases")" asp-controller="Diseases" asp-action="Index"><i>◇</i> Diseases</a>
-                @if (User.IsInRole(AppRoles.Administrator))
-                {
-                    <a class="@Active("Audit")" asp-controller="Audit" asp-action="Index"><i>⌘</i> Audit log</a>
-                }
             }
         </nav>
         <form asp-controller="Account" asp-action="Logout" method="post" class="side-user">

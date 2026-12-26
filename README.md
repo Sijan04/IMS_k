@@ -33,7 +33,7 @@ logic, and several independent clients that use it over HTTP/JSON.
 - **Workflow tasks**: time-stamped (created / completed automatically), with a **cost**, assigned to staff and optionally linked to an image (`/api/tasks`).
 - **Totals**: number of patients, staff, images, tasks and **total cost**, cost per patient (`/api/reports/summary`).
 - **Patient history report**: details, images and tasks in date order with total cost (`/api/reports/patients/{id}/history`), printable in the web client.
-- **Accounts and privacy**: patients and staff can have a login (`POST /api/auth/login` returns a JWT). Role-based permissions on every endpoint; patients only see their own record via `/api/me`. Every API call is written to an **audit log** (`/api/audit`, admin only). Each client application also has its own API key (`X-Api-Key`). Image files are stored under random names and only served through the API; passwords are stored hashed.
+- **Accounts and privacy**: patients and staff can have a login (`POST /api/auth/login` returns a JWT). Role-based permissions on every endpoint; patients only see their own record via `/api/me`. Each client application also has its own API key (`X-Api-Key`). Image files are stored under random names and only served through the API; passwords are stored hashed.
 
 ## DICOM images
 
@@ -59,7 +59,7 @@ logic, and several independent clients that use it over HTTP/JSON.
 |---|---|---|---|---|---|---|
 | View patients, images, tasks, reports | ✓ | ✓ | ✓ | ✓ | ✓ | own record only |
 | Add / edit patient | ✓ | ✓ | | ✓ | | |
-| Delete patient, manage staff, diseases, audit | ✓ | | | | | |
+| Delete patient, manage staff, diseases | ✓ | | | | | |
 | Upload image | ✓ | ✓ | ✓ | | ✓ | |
 | Write draft diagnostic report | | ✓ | ✓ | | | |
 | Confirm report (not your own) | | ✓ | | | | |
@@ -94,7 +94,6 @@ logic, and several independent clients that use it over HTTP/JSON.
 | PUT/DELETE | `/api/diagnostics/{id}` | edit / delete draft (author) |
 | POST | `/api/diagnostics/{id}/confirm` | confirm (a different Doctor) |
 | GET | `/api/me/history`, `/api/me/images/{id}/file` | patient's own record |
-| GET | `/api/audit?username=&path=` | audit trail (admin) |
 | GET | `/api/reports/summary` | totals |
 | GET | `/api/reports/patients/{id}/history` | patient history |
 

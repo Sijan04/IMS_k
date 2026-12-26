@@ -1,3 +1,4 @@
+// AI-generated change (Claude, Anthropic): audit log removed. Not part of the CI7250 submission.
 using System.ComponentModel.DataAnnotations;
 
 namespace IMS.Shared.Dtos;
@@ -24,15 +25,3 @@ public class LoginResponseDto
     public int? PatientId { get; set; }
 }
 
-// One line of the audit trail: who did what, from which client, and when.
-public class AuditEntryDto
-{
-    public long Id { get; set; }
-    public DateTime Time { get; set; }
-    public string? Username { get; set; }
-    public string? Role { get; set; }
-    public string? Client { get; set; }
-    public string Method { get; set; } = string.Empty;
-    public string Path { get; set; } = string.Empty;
-    public int StatusCode { get; set; }
-}

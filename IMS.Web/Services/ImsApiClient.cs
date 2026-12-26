@@ -123,9 +123,7 @@ public class ImsApiClient
     public Task<DiagnosticReportDto> ConfirmDiagnosticAsync(int id) => PostAsync<DiagnosticReportDto>($"api/diagnostics/{id}/confirm", new { });
     public Task<bool> DeleteDiagnosticAsync(int id) => DeleteAsync($"api/diagnostics/{id}");
 
-    // ---------- Audit + patient self-service ----------
-    public Task<List<AuditEntryDto>> GetAuditAsync(string? username = null, string? path = null) =>
-        GetListAsync<AuditEntryDto>("api/audit" + Query(("username", username), ("path", path)));
+    // ---------- Patient self-service ----------
     public Task<PatientHistoryDto?> GetMyHistoryAsync() => GetOrNullAsync<PatientHistoryDto>("api/me/history");
 
     // ---------- Reports ----------

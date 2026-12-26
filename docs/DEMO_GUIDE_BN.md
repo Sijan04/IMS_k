@@ -33,7 +33,7 @@ Console app ──────────────────────�
 | Time-stamp দেওয়া task ও cost | `WorkflowTask.cs`, `WorkflowTaskService.cs` |
 | মোট patient ও মোট cost | `ReportService.GetSummaryAsync` → `GET /api/reports/summary` |
 | Patient history report (তারিখ অনুযায়ী) | `ReportService.GetPatientHistoryAsync` |
-| Privacy ও confidentiality | JWT login (`AuthService`), role (`[Authorize(Roles=...)]`), `/api/me`, `AuditMiddleware` |
+| Privacy ও confidentiality | JWT login (`AuthService`), role (`[Authorize(Roles=...)]`), `/api/me` |
 | বিভিন্ন client | `IMS.Web` (MVC), `IMS.ConsoleClient`, Swagger |
 
 ## ৩. প্রতিটা নতুন feature সহজ ভাষায়
@@ -51,7 +51,6 @@ Console app ──────────────────────�
 
 **Disease list:** disease এখন খালি text না, একটা নির্দিষ্ট তালিকা (Lung cancer, Brain cancer, …)। Admin নতুন disease যোগ করতে পারেন। কোনো image-এ ব্যবহার হওয়া disease মোছা যায় না।
 
-**Audit log:** প্রতিটা API call database-এ লেখা হয়: কে, কোন role, কোন client, কোন URL, কী ফল (200/403…)। Admin "Audit" page-এ দেখতে পারেন।
 
 **Patient login:** patient শুধু নিজের record দেখেন (`/api/me/history`)। Patient-এর ID নেওয়া হয় token থেকে, URL থেকে না, তাই অন্যের ID বসিয়েও কারো record দেখা যায় না। আর patient শুধু confirmed diagnosis দেখেন, draft না।
 
@@ -68,8 +67,7 @@ Console app ──────────────────────�
 7. **Dashboard:** মোট patient, মোট cost, image by type/disease, draft/confirmed report-এর সংখ্যা।
 8. **Patient history report:** Patients → History → Print।
 9. **Patient login** (`patient` / `Patient@123`): শুধু নিজের record আর confirmed diagnosis দেখা যায়। অন্য page খুললে "Access denied"।
-10. **Admin login** (`admin` / `Admin@123`): Audit page-এ দেখান কে কখন কী দেখেছে, আর 403 লাল রঙে দেখায়।
-11. **দ্বিতীয় client:** Terminal-এ console app চালান (`dotnet run --project IMS.ConsoleClient`), একই API থেকে একই data আসে।
+10. **দ্বিতীয় client:** Terminal-এ console app চালান (`dotnet run --project IMS.ConsoleClient`), একই API থেকে একই data আসে।
 
 ## ৫. সম্ভাব্য প্রশ্ন ও উত্তর
 

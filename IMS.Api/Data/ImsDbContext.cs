@@ -1,3 +1,4 @@
+// AI-generated change (Claude, Anthropic): audit log removed. Not part of the CI7250 submission.
 using IMS.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,6 @@ public class ImsDbContext : DbContext
     public DbSet<Disease> Diseases => Set<Disease>();
     public DbSet<DiagnosticReport> DiagnosticReports => Set<DiagnosticReport>();
     public DbSet<UserAccount> Accounts => Set<UserAccount>();
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,6 +87,5 @@ public class ImsDbContext : DbContext
             .HasOne(a => a.Patient).WithMany()
             .HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<AuditLog>().HasIndex(a => a.Time);
     }
 }
